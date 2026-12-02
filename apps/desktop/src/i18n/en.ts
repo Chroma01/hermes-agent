@@ -4244,8 +4244,8 @@ export const en: Translations = {
       promptCacheLive: 'Cache live',
       promptCacheCold: 'Cache cold',
       promptCacheLiveTitle: until =>
-        `Prompt cache is live until ${until} — your next message reuses it, so it costs less and starts faster`,
-      promptCacheColdTitle: 'Prompt cache is cold — your next message re-processes the whole prompt at full price',
+        `Prompt cache is live until ${until} — your next message reuses it and starts faster`,
+      promptCacheColdTitle: 'Prompt cache is cold — your next message re-processes the whole prompt',
       togglePromptCache: 'Prompt cache',
       hideTerminal: 'Hide terminal',
       gateway: 'Gateway',
@@ -4275,7 +4275,7 @@ export const en: Translations = {
       toggleVersion: 'Version & updates',
       toggleFreeTier: 'Free tier',
       toggleWorkspace: 'Workspace',
-      cacheHitRateTitle: 'Prompt cache hit rate this session — cached tokens cost less, so higher is cheaper',
+      cacheHitRateTitle: 'Prompt cache hit rate this session — higher means more prompt reuse and faster replies',
       tokensPerSecondTitle: 'Output tokens per second, averaged over the last 10 model calls',
       togglePlanUsage: 'Plan usage',
       planUsageTitle: (used, resetsIn) =>

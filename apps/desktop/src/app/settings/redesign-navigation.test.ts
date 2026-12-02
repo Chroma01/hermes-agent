@@ -67,7 +67,7 @@ it('highlights exactly the category containing the active child', () => {
 it('keeps primary settings compact and exposes every advanced route within the three-level rail', () => {
   const result = redesignSettingsNavigation([
     group('providers', [group('pview:accounts'), group('pview:keys')]),
-    group('billing', [group('billing:plans')]),
+    // LAURI-PATCH(BILLING-REMOVAL): billing rail entry removed; fixture re-anchored to a surviving section.
     group('config:appearance'),
     group('notifications'),
     group('keybinds'),
@@ -80,7 +80,6 @@ it('keeps primary settings compact and exposes every advanced route within the t
   ])
 
   expect(result.map(item => item.id)).toEqual([
-    'billing',
     'config:appearance',
     'notifications',
     'keybinds',
@@ -113,16 +112,17 @@ it('preserves classic navigation and subpage headings while simplifying redesign
 })
 
 it('names destinations per the redesign while keeping advanced subpage headings', () => {
-  const billing = group('billing', undefined, true)
+  // LAURI-PATCH(BILLING-REMOVAL): fixture re-anchored from billing (removed in this fork) to sessions.
+  const sessions = group('sessions', undefined, true)
 
-  const presentation = settingsNavigationPresentation([billing], true, 'billing', undefined, {
-    billing: 'Account & Plan'
+  const presentation = settingsNavigationPresentation([sessions], true, 'sessions', undefined, {
+    sessions: 'Chats & History'
   })
 
-  expect(presentation.groups[0].label).toBe('Account & Plan')
-  expect(presentation.headerGroup?.label).toBe('Account & Plan')
-  expect(settingsNavigationPresentation([billing], false, 'billing', undefined, { billing: 'x' }).headerGroup).toBe(
-    billing
+  expect(presentation.groups[0].label).toBe('Chats & History')
+  expect(presentation.headerGroup?.label).toBe('Chats & History')
+  expect(settingsNavigationPresentation([sessions], false, 'sessions', undefined, { sessions: 'x' }).headerGroup).toBe(
+    sessions
   )
 
   const speaking = group('speaking', undefined, true)
@@ -134,13 +134,8 @@ it('names destinations per the redesign while keeping advanced subpage headings'
   expect(presentation2.groups.find(item => item.id === 'config:advanced')?.active).toBe(true)
 })
 
-it('lands Account & Plan on the billing overview without a lone sub-page row or breadcrumb', () => {
-  const overview = group('bview:overview', undefined, true)
-  const billing = group('billing', [overview], true)
-  const presentation = settingsNavigationPresentation([billing], true, 'billing', undefined)
-  expect(presentation.groups[0].children).toBeUndefined()
-  expect(presentation.headerChild).toBeUndefined()
-})
+// LAURI-PATCH(BILLING-REMOVAL): dropped 'lands Account & Plan on the billing overview …' test —
+// its only subject was the billing one-page collapse, and the gateway test below covers the same mechanism.
 
 it('draws one-page destinations without their own subpage rows but keeps related pages filed under them', () => {
   const connection = group('gateway:connection', undefined, true)

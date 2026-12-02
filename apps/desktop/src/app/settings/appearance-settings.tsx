@@ -1310,7 +1310,8 @@ function AppearanceBehaviorSettings({ subpage }: AppearanceSettingsProps) {
   return (
     <>
       {show('general') && <WelcomeScreenRow />}
-      {show('general') && <ModelPricingRow />}
+      {/* LAURI-PATCH(NO-PRICING): ModelPricingRow stripped — per-million-token pricing is a cloud-billing
+          assumption; this fork runs local models where pricing has no meaning. Keep removed on rebase. */}
       {show('window-layout') && <FileBrowserRow />}
       {show('window-layout') && <ComposerPopoutRow />}
       {show('general') && <ResumeLastSessionSetting />}
@@ -1366,7 +1367,7 @@ export function AppearanceAdvancedSettings() {
         <SpacingRow />
         <ReadingWidthRow />
         <ThreadTimelineRow copy={copy.timeline} />
-        <ModelPricingRow copy={copy.pricing} />
+        {/* LAURI-PATCH(NO-PRICING): ModelPricingRow stripped from this fork (cloud-billing assumption). */}
         <WelcomeScreenRow copy={copy.welcome} />
       </AdvancedGroup>
       <AdvancedGroup title={copy.groups.device}>
