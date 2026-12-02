@@ -273,7 +273,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const [activeView] = useRouteEnumParam(
     'tab',
     SETTINGS_VIEWS,
-    (simplified ? 'billing' : 'config:model') as SettingsViewId
+    // LAURI-PATCH(BILLING-REMOVAL): 'billing' is stripped; the redesigned shell lands on Appearance.
+    (simplified ? 'config:appearance' : 'config:model') as SettingsViewId
   )
 
   useEffect(() => recordFeatureUse(settingsArea(activeView)), [activeView])

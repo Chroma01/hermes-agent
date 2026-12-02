@@ -115,7 +115,6 @@ import {
   WebhooksView
 } from '../page-views'
 import { PetGenerateOverlay } from '../pet-generate/pet-generate-overlay'
-import { PortalFreeTierSignIn } from '../redesign/portal-free-tier-sign-in'
 import { PortalStatusBar } from '../redesign/portal-status-bar'
 import { PortalStatusMenu } from '../redesign/portal-status-menu'
 import { FileActionDialogs } from '../right-sidebar/file-actions'
@@ -262,7 +261,9 @@ function useStatusbarSurfaces(
             <>
               <NotificationBell />
               <NewVersionNotice />
-              <PortalFreeTierSignIn />
+              {/* LAURI-PATCH(BILLING-REMOVAL): the rail's standing "Sign in" square
+                  (PortalFreeTierSignIn) pushed a Nous account under Notifications —
+                  stripped with the rest of the billing upsell. */}
               <PortalStatusMenu>{renderStatusbar}</PortalStatusMenu>
               <PortalStatusBarSource
                 actions={actions}

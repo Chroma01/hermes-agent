@@ -5,14 +5,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { runInTerminal } from '@/app/right-sidebar/store'
 import {
   FEATURED_ID,
-  FeaturedProviderRow,
+  // LAURI-PATCH(NO-NOUS-PROMO): FeaturedProviderRow + useFeaturedDismissed imports dropped
+  // with the promo banner; re-add them only if the pitch returns upstream.
   FireworksProviderRow,
   LocalModelsProviderRow,
   OpenRouterProviderRow,
   ProviderRow,
   providerTitle,
-  sortProviders,
-  useFeaturedDismissed
+  sortProviders
 } from '@/components/onboarding'
 import { connectedAccountEmail } from '@/components/onboarding/providers'
 import { Button } from '@/components/ui/button'
@@ -190,13 +190,10 @@ function OAuthPicker({
   // The free tier holds a token but no account: it is never "connected"; the featured Nous row
   // names it (Nous · free tier) and offers the sign-in that keeps its connectors.
   const isConnected = (p: OAuthProvider) => Boolean(p.status?.logged_in) && p.status?.free_tier !== true
-  // The featured card is a "sign in to Nous Portal" pitch: it anchors the
-  // picker only while the account is UNCONNECTED AND the user hasn't
-  // dismissed it. Once dismissed the provider degrades to a plain row in the
-  // "Other providers" list (still selectable — the dismissal hides the pitch,
-  // not the provider).
-  const [featuredDismissed, dismissFeatured] = useFeaturedDismissed()
-  const featured = ordered.find(p => p.id === FEATURED_ID && !isConnected(p) && !featuredDismissed) ?? null
+  // LAURI-PATCH(NO-NOUS-PROMO): the featured Nous row is a free-tier sign-in promo banner —
+  // stripped from this fork; the provider list leads with what is actually configured.
+  // Upstream wraps the pitch in a dismissal state — keep this `featured = null` hunk on every rebase.
+  const featured: OAuthProvider | null = null
   const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
   // Keep connected accounts grouped and always visible; only the unconnected
   // providers hide behind the disclosure, so the page leads with what's set up.
@@ -223,7 +220,7 @@ function OAuthPicker({
       <p className="-mt-2 mb-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
         {p.intro}
       </p>
-      {featured && <FeaturedProviderRow onDismiss={dismissFeatured} onSelect={select} provider={featured} />}
+      {/* LAURI-PATCH(NO-NOUS-PROMO): featured Nous promo row removed from this fork. */}
       {/* Slot #2 — the no-account path, matching onboarding. Behind the
           --local launch flag like every local-models surface. */}
       {$localModelsEnabled.get() && <LocalModelsProviderRow onClick={onWantLocalModels} />}

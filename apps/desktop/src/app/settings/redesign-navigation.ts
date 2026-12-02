@@ -9,7 +9,7 @@ import type { SettingsView } from './types'
 /** The redesigned global Settings destinations, in the Figma rail's order (856:1834). The page's
  *  column and the global rail's Settings menu both list exactly these, under the same names. */
 export const REDESIGN_SETTINGS_SECTIONS = [
-  'billing',
+  // LAURI-PATCH(BILLING-REMOVAL): 'billing' ("Account & Plan") is stripped from this fork.
   'config:appearance',
   'notifications',
   'keybinds',
@@ -33,7 +33,7 @@ export function redesignSettingsLabels(
   copy: RedesignNavigationCopy
 ): Record<RedesignSettingsSection, string> {
   return {
-    billing: copy.accountPlan,
+    // LAURI-PATCH(BILLING-REMOVAL): no `billing` label — the destination is stripped.
     'config:appearance': configSectionLabel(t, 'appearance'),
     notifications: t.settings.nav.notifications,
     keybinds: t.settings.nav.keybinds,
@@ -62,6 +62,9 @@ export function redesignSettingsNavigation(
   labels: RedesignNavigationLabels = {}
 ): OverlayNavGroup[] {
   const remaining = new Map(groups.map(group => [group.id, group]))
+  // LAURI-PATCH(BILLING-REMOVAL): Account & Plan is not a destination in this fork — drop the
+  // group before Advanced gathers it back.
+  remaining.delete('billing')
   const result: OverlayNavGroup[] = []
 
   function append(id: string, related: string[] = []) {

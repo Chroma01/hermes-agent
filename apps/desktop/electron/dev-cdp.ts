@@ -53,10 +53,24 @@ const OPT_OUT = new Set(['0', 'off', 'false', 'no'])
  * Electron app or a real environment.
  */
 function resolveDevCdpPort({ env, isPackaged, devServer }: DevCdpInput): DevCdpDecision {
-  // Packaged wins over everything. Checked first so no combination of
-  // environment variables can talk a shipped build into opening the port.
+  // LAURI-PATCH(FORK-CDP): this fork maintains its own packaged builds, so maintenance is
+  // first-class here: packaged stays closed by default, but an explicitly set
+  // HERMES_DESKTOP_CDP_PORT opts the packaged renderer into loopback CDP.
+  // Upstream keeps the gate unconditional — keep this hunk on every rebase.
   if (isPackaged) {
-    return { port: null, reason: 'packaged' }
+    const requested = (env.HERMES_DESKTOP_CDP_PORT ?? '').trim()
+
+    if (!requested || OPT_OUT.has(requested.toLowerCase())) {
+      return { port: null, reason: 'packaged' }
+    }
+
+    const port = Number(requested)
+
+    if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
+      return { port: null, reason: 'invalid-port' }
+    }
+
+    return { port, reason: null }
   }
 
   // A dev server means a source-tree run (`pnpm run dev` / `hgui`).

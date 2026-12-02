@@ -19,15 +19,22 @@ test('a dev-server run opens the default port with no opt-in', () => {
   assert.deepEqual(resolveDevCdpPort(devRun), { port: DEFAULT_PORT, reason: null })
 })
 
-test('a packaged build never opens the port, however loudly the env asks', () => {
-  const decision = resolveDevCdpPort({ ...devRun, env: { HERMES_DESKTOP_CDP_PORT: '9222' }, isPackaged: true })
-
-  assert.deepEqual(decision, { port: null, reason: 'packaged' })
+// LAURI-PATCH(FORK-CDP): packaged opens only on an explicit valid port request.
+test('a packaged build opens the port only when the env explicitly asks', () => {
+  assert.deepEqual(resolveDevCdpPort({ ...devRun, env: {}, isPackaged: true }), { port: null, reason: 'packaged' })
+  assert.deepEqual(resolveDevCdpPort({ ...devRun, env: { HERMES_DESKTOP_CDP_PORT: '9222' }, isPackaged: true }), {
+    port: 9222,
+    reason: null
+  })
 })
 
-test('packaged is checked before every other gate', () => {
-  // Belt-and-suspenders: dev server present, valid port requested, still shut.
-  for (const value of ['9222', '', 'off', 'garbage']) {
+test('packaged still refuses everything but an explicit port', () => {
+  // No env, opt-out and garbage never open the port; garbage says why.
+  for (const [value, reason] of [
+    ['', 'packaged'],
+    ['off', 'packaged'],
+    ['garbage', 'invalid-port']
+  ] as const) {
     const decision = resolveDevCdpPort({
       env: { HERMES_DESKTOP_CDP_PORT: value },
       isPackaged: true,
@@ -35,7 +42,7 @@ test('packaged is checked before every other gate', () => {
     })
 
     assert.equal(decision.port, null, `expected packaged to refuse ${JSON.stringify(value)}`)
-    assert.equal(decision.reason, 'packaged')
+    assert.equal(decision.reason, reason)
   }
 })
 
