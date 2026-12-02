@@ -588,9 +588,10 @@ export function useStatusbarItems({
             </Badge>
           </span>
         ),
-        // Shown while a guest identity exists (the trial, or apps without it): the
-        // identity carrying the connectors, and the persistent way in to the sign-in.
-        hidden: !freeTierSignInOpen,
+        // LAURI-PATCH(BILLING-REMOVAL): the free tier's Sign in row is stripped from the
+        // statusbar and the system menu — this fork has no managed identity to sign into.
+        // Keep hidden:true on rebase; the upstream condition was !freeTierSignInOpen.
+        hidden: true,
         icon: <Codicon name="account" size="0.75rem" />,
         id: 'free-tier',
         label: freeTierCopy.providerName,

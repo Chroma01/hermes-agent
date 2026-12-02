@@ -44,7 +44,10 @@ export function ConnectionEditorFields({
         {/* Kind is fixed once created (buttons disable on edit). On create
                 every kind is offered; Local is disabled while the managed
                 local entry exists (the registry holds at most one). */}
-        {(editor.id ? ([editor.kind] as const) : (['local', 'cloud', 'remote', 'ssh'] as const)).map(kind => (
+        {(editor.id ? ([editor.kind] as const) : (['local', 'remote', 'ssh'] as const)).map(kind => (
+          // LAURI-PATCH(NO-CLOUD): 'cloud' dropped from the add-connection kinds — Hermes Cloud
+          // is a hosted service this fork never uses. Keep dropped on rebase; the cloud render
+          // paths below stay so a pre-existing cloud connection still edits.
           <Button
             disabled={Boolean(editor.id) || (kind === 'local' && hasLocal)}
             key={kind}

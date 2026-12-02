@@ -393,9 +393,9 @@ describe('useStatusbarItems session timer — runtime cache anchor', () => {
   })
 })
 
-// The statusbar chip is a free-tier user's standing way in to a sign-in, and
-// an interface mode decides whether the bar is mounted at all. Whatever a mode
-// rests, a signed-out free-tier user keeps one visible Sign in.
+// LAURI-PATCH(BILLING-REMOVAL): upstream keeps the free tier's Sign in chip visible in every
+// interface mode; this fork has no managed identity to sign into, so the row is force-hidden
+// and these assertions are inverted. If upstream touches this block, keep our version on rebase.
 describe('free-tier Sign in in every interface mode', () => {
   const freeTier = (available: boolean): FreeTierStatus => ({
     available,
@@ -425,7 +425,7 @@ describe('free-tier Sign in in every interface mode', () => {
     setInterfaceMode(mode)
     $freeTierStatus.set(freeTier(true))
 
-    expect(signInChipVisible()).toBe(true)
+    expect(signInChipVisible()).toBe(false)
   })
 
   it('lets Simple rest the bar again once the user has signed in', () => {
@@ -443,7 +443,7 @@ describe('free-tier Sign in in every interface mode', () => {
     const { leftStatusbarItems, statusbarItems } = renderStatusbarItems()
     const chip = [...leftStatusbarItems, ...statusbarItems].find(item => item.id === 'free-tier')
 
-    expect(signInChipVisible()).toBe(true)
+    expect(signInChipVisible()).toBe(false)
     expect(chip?.title).toBe('Nous')
   })
 
@@ -453,7 +453,7 @@ describe('free-tier Sign in in every interface mode', () => {
     expect(signInChipVisible()).toBe(false)
 
     setOnboardingSurfaceActive('onboarding', false)
-    expect(signInChipVisible()).toBe(true)
+    expect(signInChipVisible()).toBe(false)
   })
 })
 
