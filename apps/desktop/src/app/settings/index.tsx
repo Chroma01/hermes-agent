@@ -118,9 +118,7 @@ const SUBPAGE_VIEWS: Partial<Record<SettingsViewId, ComponentType<{ subpage?: st
  *  18563:12326); the redesign only. */
 function settingsHeroArt(
   redesign: boolean,
-  view: SettingsViewId,
-  billingView: BillingSubView,
-  canViewPlans: boolean
+  view: SettingsViewId
 ): PageHeroArt | undefined {
   if (!redesign) {
     return undefined
@@ -130,7 +128,10 @@ function settingsHeroArt(
     return 'veil'
   }
 
-  return view === 'billing' && (billingView === 'overview' || !canViewPlans) ? 'stream' : undefined
+  /* LAURI-PATCH(BILLING-REMOVAL): the 'stream' hero belonged to the billing
+     overview sub-view; the billing section is stripped in this fork, so the
+     branch (and its billingView/canViewPlans params) is dropped. */
+  return undefined
 }
 
 /** The column, and with a band the band's containing block before the content that paints over it. */
@@ -668,7 +669,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
           titleAction={<SettingsSearchButton />}
         />
 
-        <SettingsMain hero={settingsHeroArt(simplified, activeView, billingView, canViewPlans)}>
+        <SettingsMain hero={settingsHeroArt(simplified, activeView)}>
           <SettingsBreadcrumbContext.Provider value>
             {headerGroup && <SettingsSubpageHeader child={headerChild} group={headerGroup} />}
             {needsSubpageRedirect ? (
