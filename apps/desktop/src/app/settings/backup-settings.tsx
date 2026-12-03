@@ -332,6 +332,12 @@ function TransferCard({ copy, hint, owner }: TransferCardProps) {
       )
   }
 
+  // LAURI-PATCH(BILLING-REMOVAL): the transfer section is a Hermes Cloud door; while signed out
+  // it is nothing but a "Sign in to Hermes Cloud" row — hidden until a cloud session exists.
+  if (phase.kind === 'signin') {
+    return null
+  }
+
   return (
     <SettingsSection icon={CloudUpload} title={copy.transferTitle}>
       <p className="mb-3 text-xs text-muted-foreground">{copy.transferHelp}</p>

@@ -14,9 +14,9 @@ import { $bindings, bindingsFor } from '@/store/keybinds'
 import { SESSION_SEARCH_FOCUS_EVENT } from '@/store/layout'
 import { $unreadFinishedSessionIds, markAllSessionsRead } from '@/store/session'
 import { ackAllSessionsRead } from '@/store/session-unread'
-// Brand marks, never translated: the product's wordmark over its maker (Top 16292:15498).
+// Brand mark, never translated. LAURI-PATCH(NO-MASTHEAD): the maker caption
+// ("// Nous Research") read as ego on the home surface — withdrawn; the wordmark stands alone.
 const WORDMARK = 'Hermes'
-const WORDMARK_CAPTION = '// Nous Research'
 
 interface PortalSidebarSearch {
   open: boolean
@@ -71,7 +71,6 @@ export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
     <div className="portal-sidebar-head">
       <div aria-hidden className="portal-sidebar-brand">
         <span className="portal-sidebar-wordmark">{WORDMARK}</span>
-        <span className="portal-sidebar-brand-caption">{WORDMARK_CAPTION}</span>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {hasUnread ? (
