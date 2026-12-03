@@ -817,7 +817,7 @@ export const enRedesign: RedesignOverlay = {
       cron: 'Routines',
       openCron: 'Open routines',
       toggleSessionTimer: 'Chat timer',
-      cacheHitRateTitle: 'Prompt cache hit rate this chat — cached tokens cost less, so higher is cheaper'
+      cacheHitRateTitle: 'Prompt cache hit rate this chat — higher means the model reuses more of its previous work'
     }
   },
   rightSidebar: {
