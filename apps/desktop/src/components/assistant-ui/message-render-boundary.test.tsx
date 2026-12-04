@@ -43,11 +43,13 @@ class RecordingBoundary extends Component<{ children: ReactNode }, { error: Erro
 const lookupErrors = [
   ['useClientLookup', lookupError],
   ['tapClientLookup', new Error('tapClientLookup: Index 2 out of bounds (length: 2)')],
-  ['tapClientResource', new Error('tapClientResource: Index 2 out of bounds (length: 2)')]
+  ['tapClientResource', new Error('tapClientResource: Index 2 out of bounds (length: 2)')],
+  // LAURI-PATCH: key-keyed variant of the same post-swap race (live compaction crash).
+  ['useClientLookup key-miss', new Error('useClientLookup: Key "assistant-stream-1796370876003-1" not found')]
 ] as const
 
 describe('MessageRenderBoundary', () => {
-  it.each(lookupErrors)('swallows the transient %s out-of-bounds store race', (_label, error) => {
+  it.each(lookupErrors)('swallows the transient %s store race', (_label, error) => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const { container } = render(

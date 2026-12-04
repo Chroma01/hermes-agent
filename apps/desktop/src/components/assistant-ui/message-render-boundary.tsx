@@ -9,8 +9,16 @@ import { Component, type ReactNode } from 'react'
 // The throw is transient and self-heals on the next consistent snapshot, but
 // without a local boundary it unwinds to the root and blanks the whole app.
 // Upstream-tracked: assistant-ui/assistant-ui#4051, #3652.
+// LAURI-PATCH: the key-keyed variant (`Key "…" not found`) is the same post-swap
+// read — proven live during compaction (desktop.log: 57× `useClientLookup: Key
+// "assistant-stream-*" not found` thrown inside `AssistantMessage` after the
+// compaction reconciliation dropped the row under its subscription — one long
+// notification, row gone before the render landed). Without this variant the
+// boundary re-throws and the whole workspace collapses to the `contrib:workspace`
+// fallback ("workspace failed to render") until a manual Retry, which replays the
+// pre-compaction feed and re-shows the "continues…" chips.
 const isTransientLookupError = (error: unknown): boolean =>
-  error instanceof Error && /(useClientLookup|tapClient(Lookup|Resource)).*out of bounds/.test(error.message)
+  error instanceof Error && /(useClientLookup|tapClient(Lookup|Resource)).*(out of bounds|Key ".*" not found)/.test(error.message)
 
 // Consecutive transient retries before giving up and waiting for a structural
 // resetKey change (the pre-retry behavior). The race heals on the next
