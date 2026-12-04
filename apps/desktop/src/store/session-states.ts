@@ -743,6 +743,32 @@ export function isSessionInForeground(storedSessionId: string): boolean {
 }
 
 // --- Transition detection (called automatically from publishSessionState) ---
+
+/** Whether a stored-id transition points BACKWARD inside one conversation:
+ *  it names an older segment (typically the pre-compaction root) while the
+ *  previous id is a newer continuation. Auto-compression always rotates to
+ *  the NEWER row; but resuming a rotated runtime makes the gateway re-announce
+ *  the runtime's key root as its stored id, and treating that re-announce as a
+ *  rotation navigates the visible route back to the sealed segment — the user
+ *  watches the chat jump to the old part and the continuation cards re-surface.
+ *  Missing rows fail open (allow the rotation) so unknown gateways keep the
+ *  old behaviour. */
+export function rotationIsBackward(previousStoredSessionId: string, nextStoredSessionId: string): boolean {
+  const sessions = $sessions.get()
+  const previousRow = sessions.find(s => s.id === previousStoredSessionId)
+  const nextRow = sessions.find(s => s.id === nextStoredSessionId)
+
+  if (!previousRow || !nextRow) {
+    return false
+  }
+
+  if (previousRow.is_active && !nextRow.is_active) {
+    return true
+  }
+
+  return nextRow.last_active < previousRow.last_active
+}
+
 function handleTransition(previous: ClientSessionState | null, next: ClientSessionState, runtimeId: string) {
   // Compression id rotation: signal the route-follow effect with enough
   // provenance (previous id + runtime) that the consumer can reject the event
@@ -752,21 +778,25 @@ function handleTransition(previous: ClientSessionState | null, next: ClientSessi
   // runtime id, so a fast A -> B switch while A is still busy does not get
   // pulled back to A's new tip (#86106).
   if (previous?.storedSessionId && next.storedSessionId && previous.storedSessionId !== next.storedSessionId) {
-    if (runtimeId === $activeSessionId.get() && isSessionInForeground(previous.storedSessionId)) {
-      setActiveSessionStoredIdRotation({
-        nextStoredSessionId: next.storedSessionId,
-        previousStoredSessionId: previous.storedSessionId,
-        runtimeSessionId: runtimeId
-      })
-    }
+    // A resume re-announcing the conversation's root id is NOT a rotation —
+    // following it would drag route + tiles back onto the sealed segment.
+    if (!rotationIsBackward(previous.storedSessionId, next.storedSessionId)) {
+      if (runtimeId === $activeSessionId.get() && isSessionInForeground(previous.storedSessionId)) {
+        setActiveSessionStoredIdRotation({
+          nextStoredSessionId: next.storedSessionId,
+          previousStoredSessionId: previous.storedSessionId,
+          runtimeSessionId: runtimeId
+        })
+      }
 
-    // Re-home any open tile keyed on the pre-rotation id to the new tip so the
-    // conversation keeps ONE pane (#98622). Not gated on the active runtime:
-    // a background tile's conversation rotates too, and its pane would
-    // otherwise keep the stale id forever (duplicate/differently-titled tabs).
-    rekeySessionTile(previous.storedSessionId, next.storedSessionId, runtimeId)
-    // The conversation's preview tabs follow it onto the new tip (#73890).
-    rekeyPreviewTabsSession(previous.storedSessionId, next.storedSessionId)
+      // Re-home any open tile keyed on the pre-rotation id to the new tip so the
+      // conversation keeps ONE pane (#98622). Not gated on the active runtime:
+      // a background tile's conversation rotates too, and its pane would
+      // otherwise keep the stale id forever (duplicate/differently-titled tabs).
+      rekeySessionTile(previous.storedSessionId, next.storedSessionId, runtimeId)
+      // The conversation's preview tabs follow it onto the new tip (#73890).
+      rekeyPreviewTabsSession(previous.storedSessionId, next.storedSessionId)
+    }
 
     clearSettled(previous.storedSessionId)
     setSessionStalled(previous.storedSessionId, false)
