@@ -89,6 +89,31 @@ describe('useSessionStateCache — stored-id rotation provenance', () => {
     expect(cache.runtimeIdByStoredSessionIdRef.current.get('stored-A-next')).toBe('runtime-A')
   })
 
+  it('ignores a backward re-announce: resume naming the sealed root while the tip is current', () => {
+    let cache!: Cache
+
+    // Real hintaseuranta shape: both rows listed, the root sealed BEFORE the
+    // live continuation tip; legacy rows carry no `_lineage_ids`.
+    setSessions([
+      { id: 'stored-root', is_active: false, last_active: 1764_831_568 },
+      { id: 'stored-tip', is_active: false, last_active: 1764_838_951 }
+    ] as never)
+    setActiveSessionId('runtime-A')
+    setSelectedStoredSessionId('stored-tip')
+    render(<PublishingHarness onReady={value => (cache = value)} />)
+
+    act(() => {
+      cache.updateSessionState('runtime-A', state => state, 'stored-tip')
+      // The gateway re-announces the runtime key's pre-compaction root on
+      // resume (~13 s after opening). This is NOT a rotation.
+      cache.updateSessionState('runtime-A', state => state, 'stored-root')
+    })
+
+    expect($activeSessionStoredIdRotation.get()).toBeNull()
+    // The live tip keeps its runtime mapping so its pane keeps resolving.
+    expect(cache.runtimeIdByStoredSessionIdRef.current.get('stored-tip')).toBe('runtime-A')
+  })
+
   it('does not publish a foreground-navigation event for a background runtime rotation', () => {
     let cache!: Cache
 

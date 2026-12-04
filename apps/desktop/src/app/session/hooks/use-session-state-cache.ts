@@ -36,6 +36,7 @@ import {
   $sessionStates,
   $sessionTiles,
   isSessionInForeground,
+  rotationIsBackward,
   publishSessionState,
   rekeySessionTile,
   releaseSessionTranscript
@@ -267,38 +268,45 @@ export function useSessionStateCache({
           // updater is a no-op — fire it here so the route-follow effect still
           // tracks compression without needing a dummy state write.
           if (existing.storedSessionId && existing.storedSessionId !== storedSessionId) {
-            runtimeIdByStoredSessionIdRef.current.delete(existing.storedSessionId)
+            // A resume/session.info re-announcing an OLDER segment (the
+            // pre-compaction root of the runtime key) is not a rotation: it
+            // must not chase route, tiles or the journal back onto the sealed
+            // part of the conversation (continuation cards re-surface there).
+            const backward = rotationIsBackward(existing.storedSessionId, storedSessionId ?? '')
+            if (!backward) {
+              runtimeIdByStoredSessionIdRef.current.delete(existing.storedSessionId)
 
-            // The journal under the pre-rotation id is keyed by a stored id
-            // nothing will name again (the reverse mapping above is gone and
-            // lineage resolution follows the tip), so a later permanent delete
-            // could not reach it. Re-key it to the new id — copy first, then
-            // delete — so recovery survives the rotation AND the delete
-            // gesture still reaches every copy (#77486).
-            migrateInFlightTurnJournal(existing.storedSessionId, storedSessionId)
+              // The journal under the pre-rotation id is keyed by a stored id
+              // nothing will name again (the reverse mapping above is gone and
+              // lineage resolution follows the tip), so a later permanent delete
+              // could not reach it. Re-key it to the new id — copy first, then
+              // delete — so recovery survives the rotation AND the delete
+              // gesture still reaches every copy (#77486).
+              migrateInFlightTurnJournal(existing.storedSessionId, storedSessionId)
 
-            // Re-home any open tile keyed on the pre-rotation id (#98622).
-            // Ungated on the active runtime: a background tile's conversation
-            // rotates here too, and its pane would otherwise keep the stale id
-            // (duplicate/differently-titled tabs). Mirrors handleTransition's
-            // rekey, which this path can skip when the state updater is a no-op.
-            if (storedSessionId) {
-              rekeySessionTile(existing.storedSessionId, storedSessionId, sessionId)
-              rekeyPreviewTabsSession(existing.storedSessionId, storedSessionId)
-            }
+              // Re-home any open tile keyed on the pre-rotation id (#98622).
+              // Ungated on the active runtime: a background tile's conversation
+              // rotates here too, and its pane would otherwise keep the stale id
+              // (duplicate/differently-titled tabs). Mirrors handleTransition's
+              // rekey, which this path can skip when the state updater is a no-op.
+              if (storedSessionId) {
+                rekeySessionTile(existing.storedSessionId, storedSessionId, sessionId)
+                rekeyPreviewTabsSession(existing.storedSessionId, storedSessionId)
+              }
 
-            // A rotation event needs a real next id — a null/cleared stored id
-            // is a detach, not a rotation the route-follow effect should chase.
-            if (
-              storedSessionId &&
-              sessionId === $activeSessionId.get() &&
-              isSessionInForeground(existing.storedSessionId)
-            ) {
-              setActiveSessionStoredIdRotation({
-                nextStoredSessionId: storedSessionId,
-                previousStoredSessionId: existing.storedSessionId,
-                runtimeSessionId: sessionId
-              })
+              // A rotation event needs a real next id — a null/cleared stored id
+              // is a detach, not a rotation the route-follow effect should chase.
+              if (
+                storedSessionId &&
+                sessionId === $activeSessionId.get() &&
+                isSessionInForeground(existing.storedSessionId)
+              ) {
+                setActiveSessionStoredIdRotation({
+                  nextStoredSessionId: storedSessionId,
+                  previousStoredSessionId: existing.storedSessionId,
+                  runtimeSessionId: sessionId
+                })
+              }
             }
           }
 
