@@ -16,7 +16,6 @@ import { $activeGatewayProfile } from '@/store/profile'
 
 import { agentPageHref } from '../agent-settings/landing'
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
-import { agentSettingsHref } from '../agent-settings/settings-routes'
 import { SETTINGS_ROUTE } from '../routes'
 import { REDESIGN_SETTINGS_SECTIONS, redesignSettingsLabels } from '../settings/redesign-navigation'
 import { redesignNavigationCopy } from '../settings/redesign-navigation-copy'
@@ -57,8 +56,7 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
       ? (new URLSearchParams(search).get('tab') ?? REDESIGN_SETTINGS_SECTIONS[0])
       : null
   // Providers & Keys is an agent page however it is reached: the menu opens the active agent's.
-  const providersActive = currentTab === 'providers' || currentTab === 'agent:providers'
-
+  
   useEffect(() => {
     $globalSettingsMenuOpen.set(false)
     setStatusOpen(false)
@@ -170,26 +168,9 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
                   >
                     <span className="truncate">{labels[section]}</span>
                   </button>
-                  {section === 'billing' && (
-                    <button
-                      aria-current={providersActive ? 'page' : undefined}
-                      className="portal-settings-menu-item"
-                      data-active={providersActive || undefined}
-                      onClick={() => {
-                        setOpen(false)
-                        void navigate(
-                          agentSettingsHref(
-                            { connectionId: activeConnectionId, profile: activeProfile || 'default' },
-                            'providers'
-                          )
-                        )
-                      }}
-                      role="menuitem"
-                      type="button"
-                    >
-                      <span className="truncate">{editorCopy.providers}</span>
-                    </button>
-                  )}
+                  {/* LAURI-PATCH(BILLING-REMOVAL): upstream anchors this Providers
+                      shortcut under the billing section; the fork strips billing, so the
+                      anchor — and its now-dead shortcut — go with it. */}
                 </Fragment>
               )
             })}

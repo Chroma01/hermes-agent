@@ -263,8 +263,8 @@ function useStatusbarSurfaces(
               <NewVersionNotice />
               {/* LAURI-PATCH(BILLING-REMOVAL): the rail's standing "Sign in" square
                   (PortalFreeTierSignIn) pushed a Nous account under Notifications —
-                  stripped with the rest of the billing upsell. */}
-              <PortalStatusMenu>{renderStatusbar}</PortalStatusMenu>
+                  stripped with the rest of the billing upsell. Upstream now carries the
+                  status bar via statusbarNode above; the old wrapper is gone. */}
               <PortalStatusBarSource
                 actions={actions}
                 agentsOpen={agentsOpen}
