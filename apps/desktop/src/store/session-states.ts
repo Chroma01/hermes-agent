@@ -753,20 +753,53 @@ export function isSessionInForeground(storedSessionId: string): boolean {
  *  watches the chat jump to the old part and the continuation cards re-surface.
  *  Missing rows fail open (allow the rotation) so unknown gateways keep the
  *  old behaviour. */
+// Stored-id formats encode their own chronology: legacy `local-<sha>` ids are
+// minted at conversation creation, and every compaction rotates to a
+// `YYYYMMDD_HHMMSS_<hash>` id. A dated id is therefore ALWAYS younger than a
+// legacy id of the same conversation, and two dated ids sort lexicographically.
+// The sidebar list alone cannot be trusted for direction (a sealed root may be
+// missing from the current page), so this is the fallback when rows don't help.
+const DATED_STORED_ID_RE = /^\d{8}_\d{6}_/
+const LEGACY_STORED_ID_RE = /^local-/
+
+function rotationIsBackwardByStoredId(previousStoredSessionId: string, nextStoredSessionId: string): boolean {
+  const prevDated = DATED_STORED_ID_RE.test(previousStoredSessionId)
+  const nextDated = DATED_STORED_ID_RE.test(nextStoredSessionId)
+
+  if (prevDated && LEGACY_STORED_ID_RE.test(nextStoredSessionId)) {
+    // Rotation back onto a legacy root id: the tip was born dated — backward.
+    return true
+  }
+
+  if (prevDated && nextDated) {
+    return nextStoredSessionId < previousStoredSessionId
+  }
+
+  if (!prevDated && nextDated) {
+    return false
+  }
+
+  // Legacy -> legacy: formats carry no ordering; let the caller's fail-open stand.
+  return false
+}
+
 export function rotationIsBackward(previousStoredSessionId: string, nextStoredSessionId: string): boolean {
   const sessions = $sessions.get()
   const previousRow = sessions.find(s => s.id === previousStoredSessionId)
   const nextRow = sessions.find(s => s.id === nextStoredSessionId)
 
-  if (!previousRow || !nextRow) {
-    return false
+  if (previousRow && nextRow) {
+    if (previousRow.is_active && !nextRow.is_active) {
+      return true
+    }
+
+    return nextRow.last_active < previousRow.last_active
   }
 
-  if (previousRow.is_active && !nextRow.is_active) {
-    return true
-  }
-
-  return nextRow.last_active < previousRow.last_active
+  // One or both rows are absent from the current list page — decide by the
+  // stored-id formats instead of failing open (the sealed root is routinely
+  // unlisted while its continuation tip is on screen).
+  return rotationIsBackwardByStoredId(previousStoredSessionId, nextStoredSessionId)
 }
 
 function handleTransition(previous: ClientSessionState | null, next: ClientSessionState, runtimeId: string) {

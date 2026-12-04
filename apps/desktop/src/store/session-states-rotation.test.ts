@@ -42,6 +42,32 @@ describe('backward stored-id rotation (#86106 follow-up: resume root re-announce
     expect(rotationIsBackward(TIP, 'missing')).toBe(false)
   })
 
+  // Production shape (measured 4.12): the sealed root row is NOT in the
+  // current list page at all while its continuation tip is on screen, so the
+  // direction must come from the stored-id formats themselves.
+  it('classifies tip -> root as backward when the root row is unlisted', () => {
+    setSessions([{ id: TIP, is_active: false, last_active: 1764_838_951 }] as never)
+
+    expect(rotationIsBackward(TIP, ROOT)).toBe(true)
+    expect(rotationIsBackward(ROOT, TIP)).toBe(false)
+  })
+
+  it('classifies tip -> root as backward even with an empty session list', () => {
+    setSessions([])
+
+    expect(rotationIsBackward(TIP, ROOT)).toBe(true)
+    expect(rotationIsBackward(ROOT, TIP)).toBe(false)
+  })
+
+  it('suppresses the resume root re-announce with no rows in the list at all', () => {
+    setSessions([])
+
+    publishSessionState('rt-hintaseuranta', stateFor(TIP))
+    publishSessionState('rt-hintaseuranta', stateFor(ROOT))
+
+    expect($activeSessionStoredIdRotation.get()).toBeNull()
+  })
+
   it('does not emit a rotation event when a resume re-announces the sealed root', () => {
     publishSessionState('rt-hintaseuranta', stateFor(TIP))
     publishSessionState('rt-hintaseuranta', stateFor(ROOT))
