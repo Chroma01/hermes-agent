@@ -314,12 +314,23 @@
 /* The canvas: the shell root spans the window and never scrolls. The art is a picture on its own
    ground, so under Glass the canvas stays that picture; the native material does not show through. A route overlay page covers the chat, so it
    and its band repaint the canvas; a workspace page's band is the zone's own, transparent onto it. */
-:root[data-shell='portal'] [data-contrib-shell],
-:root[data-shell='portal'] [data-overlay-surface][data-page-surface],
-:root[data-shell='portal'] [data-slot='page-toolbar'] {
+/* LAURI-PATCH(ARTWORK-CANVAS-ONLY): upstream repeats --artwork-paint on every route-mounted
+   painter (page surfaces, toolbars, cards). Each route switch unmounts the old subtree and the new
+   fixed-attachment copies rebuild their viewport-sized textures in one long paint (~120 ms measured
+   over CDP); on this transparent window the miss exposes the desktop wallpaper with a zoom jolt.
+   The persistent [data-contrib-shell] canvas keeps the single artwork texture; every route-mounted
+   panel falls back to the translucent veil over it, exactly as the side tool panes below already
+   do — no texture is ever rebuilt on navigation, so the flash and the jolt are gone. */
+:root[data-shell='portal'] [data-contrib-shell] {
   background: var(--artwork-paint);
   background-color: var(--portal-surface-canvas);
   background-blend-mode: var(--artwork-blend);
+}
+
+/* Route-mounted page surfaces and their toolbars: veil only, the canvas art shines through. */
+:root[data-shell='portal'] [data-overlay-surface][data-page-surface],
+:root[data-shell='portal'] [data-slot='page-toolbar'] {
+  background: linear-gradient(var(--artwork-veil));
 }
 
 /* A new chat's stage and a page body take the lighter veil (02 · Composer, 06 · Settings/Account). */
@@ -343,16 +354,12 @@
 :root[data-shell='portal'] [data-overlay-surface][data-page-surface] [data-glass-raised],
 :root[data-shell='portal'] [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before,
 :root[data-shell='portal'] [data-slot='aui_sticky-prompt-edge'] {
-  background: var(--artwork-stage-noise), linear-gradient(var(--artwork-veil)), var(--artwork-paint);
-  background-color: var(--portal-surface-canvas);
-  background-blend-mode: normal, normal, var(--artwork-blend);
+  background: var(--artwork-stage-noise), linear-gradient(var(--artwork-veil));
 }
 
 /* A page's non-scrolling nav panel (Settings 16292:19818) uses the sidebar's veil over full-strength art. */
 :root[data-shell='portal'] [data-page-surface] .page-sidebar-panel {
-  background: var(--artwork-panel-noise), linear-gradient(var(--portal-sidebar-panel-background)), var(--artwork-paint);
-  background-color: var(--portal-surface-canvas);
-  background-blend-mode: normal, normal, var(--artwork-blend);
+  background: var(--artwork-panel-noise), linear-gradient(var(--portal-sidebar-panel-background));
 }
 
 /* Overlay nav scrolls directly (overflow-y-auto): paint flattened opaque sidebar fill so it composite-scrolls. */
