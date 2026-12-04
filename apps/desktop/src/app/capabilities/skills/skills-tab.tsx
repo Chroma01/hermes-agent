@@ -70,7 +70,7 @@ function ScopedSkillsTab({
   // click arms, second deletes) — the list has no shared confirm primitive.
   const [deleteConfirm, setDeleteConfirm] = useState<null | string>(null)
 
-  // eslint-disable-next-line no-restricted-syntax -- lifecycle guard drops stale async completions; it does not mirror an atom
+  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- lifecycle guard drops stale async completions; it does not mirror an atom
   useEffect(() => {
     mounted.current = true
 
