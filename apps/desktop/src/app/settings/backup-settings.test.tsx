@@ -106,13 +106,16 @@ describe('Transfer to Hermes Cloud', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull())
   })
 
-  it('sends a signed-out Webapp to Settings ▸ Providers instead of a portal window', async () => {
+  // LAURI-PATCH(BILLING-REMOVAL): the signed-out transfer card is a Hermes Cloud door and the
+  // fork hides it outright, instead of upstream's "Settings ▸ Providers" sign-in nudge.
+  it('hides the cloud transfer card from a signed-out Webapp (LAURI-PATCH: BILLING-REMOVAL)', async () => {
     window.document.documentElement.dataset.hermesDesktopHost = 'browser'
     mocks.signedIn = false
 
     renderPage()
 
-    expect(await screen.findByText(/Settings ▸ Providers/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Open Providers' })).toBeTruthy()
+    await waitFor(() => expect(screen.getAllByText('Back up this agent').length).toBeGreaterThan(0))
+    expect(screen.queryByText(/Settings ▸ Providers/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open Providers' })).toBeNull()
   })
 })

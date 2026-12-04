@@ -654,14 +654,24 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       onClose={onClose}
     >
       <OverlaySplitLayout>
-        {!simplified && (
-          <OverlayNav
-            footer={navFooter}
-            groups={displayedGroups}
-            title={undefined}
-            titleAction={<SettingsSearchButton />}
-          />
-        )}
+        {/* LAURI-PATCH: keep the full settings list inside the portal shell — upstream hides it
+            behind `!simplified` so search is the only way in. The fork restores the fork-era block:
+            the Settings title, the search button and the Agent settings shortcut in the rail. */}
+        <OverlayNav
+          footer={navFooter}
+          groups={displayedGroups}
+          related={
+            simplified && (
+              <AgentSettingsLink
+                description={redesignCopy.agentSettingsDescription}
+                label={redesignCopy.agentSettings}
+                onOpen={openAgentSettings}
+              />
+            )
+          }
+          title={simplified ? t.commandCenter.settings : undefined}
+          titleAction={<SettingsSearchButton />}
+        />
         <SettingsMain hero={settingsHeroArt(simplified, activeView)}>
           <SettingsBreadcrumbContext.Provider value>
             {headerGroup && <SettingsSubpageHeader child={headerChild} group={headerGroup} />}
@@ -678,3 +688,4 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
 }
 
 export { SettingsView as SettingsPage }
+import { AgentSettingsLink } from './agent-settings-link'

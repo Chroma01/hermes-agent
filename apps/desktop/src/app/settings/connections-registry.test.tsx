@@ -214,47 +214,16 @@ describe('ConnectionsRegistrySection', () => {
     })
   })
 
-  it('signs a hand-registered Cloud connection in and saves it as oauth (#89529)', async () => {
-    const oauthLoginConnectionConfig = vi.fn().mockResolvedValue({ connected: true, ok: true })
-    Object.assign(window.hermesDesktop!, { oauthLoginConnectionConfig })
-
+  // LAURI-PATCH(NO-CLOUD): Hermes Cloud is dropped from the add-connection kinds in this fork,
+  // so upstream's #89529 draft sign-in flow (Cloud kind + shared portal jar) is unreachable from
+  // the picker. The fork-side guarantee: the picker never offers Hermes Cloud.
+  it('never offers Hermes Cloud as a new connection kind (LAURI-PATCH: NO-CLOUD, was #89529)', async () => {
     render(<ConnectionsRegistrySection />)
 
     await screen.findByText('Homelab')
     fireEvent.click(screen.getByText('Add connection'))
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes Cloud' }))
-    fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Team cloud' } })
-    fireEvent.change(screen.getByPlaceholderText('http://homelab.lan:9119'), {
-      target: { value: 'https://team.hermes.cloud' }
-    })
 
-    // Cloud never takes a pasted token: no token box, a sign-in button instead.
-    expect(screen.queryByPlaceholderText('Paste session token')).toBeNull()
-    fireEvent.click(await screen.findByRole('button', { name: /sign in/i }))
-    // The draft identity rides along (#99989): a pre-save sign-in must name the
-    // connection whose jar the login writes into — connectionId null (unset draft)
-    // plus the draft label here. The kind/authMode matter just as much: a CLOUD
-    // draft must sign in on the legacy shared portal jar, which is the jar the
-    // saved cloud entry reads — never a private per-connection jar.
-    await waitFor(() =>
-      expect(oauthLoginConnectionConfig).toHaveBeenCalledWith('https://team.hermes.cloud', {
-        connectionId: null,
-        label: 'Team cloud',
-        authMode: 'oauth',
-        kind: 'cloud'
-      })
-    )
-
-    fireEvent.click(screen.getByText('Save connection').closest('button')!)
-
-    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
-    expect(save.mock.calls[0][0]).toMatchObject({
-      authMode: 'oauth',
-      kind: 'cloud',
-      label: 'Team cloud',
-      url: 'https://team.hermes.cloud'
-    })
-    expect(save.mock.calls[0][0].token).toBeUndefined()
+    expect(screen.queryByRole('button', { name: 'Hermes Cloud' })).toBeNull()
   })
 
   it('saves a custom remote Hermes path for SSH connections', async () => {

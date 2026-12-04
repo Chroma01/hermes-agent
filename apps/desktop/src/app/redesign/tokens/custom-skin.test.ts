@@ -113,23 +113,23 @@ describe('a custom skin paints the redesign from its own seeds', () => {
   })
 })
 
-describe('the artwork never overwrites a custom skin', () => {
-  it('guards every dark ground and baked-navy image rule', () => {
-    // 11 dark artwork rules (vanilla, none, wing, angel, ascend, karborn, cathedral, forest, sword,
-    // throne, lattice) all sit behind :not([data-custom-skin]).
-    expect(artwork.match(/:not\(\[data-custom-skin\]\)\[data-artwork-dark=/g)?.length).toBe(11)
-    expect(artwork).not.toMatch(/^:root\.dark\[data-shell='portal'\]\[data-artwork-dark=/m)
+describe('the artwork paints under custom skins too', () => {
+  // LAURI-PATCH: Lauri's blue Nous skin is a custom skin, and the Hermes artworks are the whole
+  // point. Upstream gates all 11 dark + 3 light artwork rules behind :not([data-custom-skin]) so a
+  // custom skin shows no wallpaper; the fork keeps them painting and only honours the explicit
+  // 'none' artwork choice.
+  it('leaves every dark artwork rule ungated', () => {
+    expect(artwork.match(/:not\(\[data-custom-skin\]\)\[data-artwork-dark=/g)).toBeNull()
+    expect(artwork).toMatch(/^:root\.dark\[data-shell='portal'\]\[data-artwork-dark=/m)
   })
 
-  it('guards every light artwork rule', () => {
-    expect(artwork.match(/:not\(\[data-custom-skin\]\)\[data-artwork-light=/g)?.length).toBe(3)
-    expect(artwork).not.toMatch(/^:root\[data-shell='portal'\]:not\(\.dark\)\[data-artwork-light=/m)
+  it('leaves every light artwork rule ungated', () => {
+    expect(artwork.match(/:not\(\[data-custom-skin\]\)\[data-artwork-light=/g)).toBeNull()
+    expect(artwork).toMatch(/^:root\[data-shell='portal'\]:not\(\.dark\)\[data-artwork-light=/m)
   })
 
-  it('paints no image at all for a custom skin', () => {
-    expect(artwork).toMatch(/:is\(\s*\[data-custom-skin\]/)
-    expect(block(artwork, ":root[data-shell='portal']:is(\n  [data-custom-skin],")).toContain(
-      '--artwork-image: linear-gradient(transparent);'
-    )
+  it('switches the image off only through the none artwork choice', () => {
+    expect(artwork).toMatch(/:root\[data-shell='portal'\]:is\(\n  \.dark\[data-artwork-dark='none'\],/)
+    expect(artwork).toMatch(/:is\(\n  \.dark\[data-artwork-dark='none'\],\n  :not\(\.dark\)\[data-artwork-light='none'\]\n\) \{\n  --artwork-image: linear-gradient\(transparent\);/)
   })
 })

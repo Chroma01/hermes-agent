@@ -47,12 +47,16 @@ afterEach(() => {
 })
 
 describe('the global Settings menu after the sidebar removal (HADESK-371)', () => {
-  it('lists Providers & Keys directly under Account & Plan', () => {
+  // LAURI-PATCH(BILLING-REMOVAL): the commercial Account & Plan entry is stripped from this
+  // fork; Providers & Keys — local API-key plumbing — is re-anchored under Appearance.
+  it('lists Providers & Keys directly under Appearance, with no Account & Plan', () => {
     mount()
-    const items = within(openMenu()).getAllByRole('menuitem')
+    const menu = openMenu()
+    const items = within(menu).getAllByRole('menuitem')
 
-    expect(items[0]?.textContent).toBe(labels.accountPlan)
+    expect(items[0]?.textContent).toBe('Appearance')
     expect(items[1]?.textContent).toBe('Providers & Keys')
+    expect(within(menu).queryByRole('menuitem', { name: labels.accountPlan })).toBeNull()
   })
 
   it('opens the active agent page on its Providers & Keys section', () => {
@@ -73,6 +77,7 @@ describe('the global Settings menu after the sidebar removal (HADESK-371)', () =
     const menu = openMenu()
 
     expect(within(menu).getByRole('menuitem', { name: 'Providers & Keys' }).getAttribute('aria-current')).toBe('page')
-    expect(within(menu).getByRole('menuitem', { name: labels.accountPlan })).toBeTruthy()
+    // LAURI-PATCH(BILLING-REMOVAL): no commercial Account & Plan entry exists in this fork.
+    expect(within(menu).queryByRole('menuitem', { name: labels.accountPlan })).toBeNull()
   })
 })
