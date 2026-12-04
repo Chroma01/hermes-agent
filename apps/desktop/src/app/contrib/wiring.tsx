@@ -39,7 +39,7 @@ import { requestVoiceConversationStart } from '@/store/composer'
 import { $activeConnectionId } from '@/store/connections'
 import { $cronReviewRequest, setCronFocusJobId } from '@/store/cron'
 import { reconnectGateway } from '@/store/gateway-reconnect'
-import { $interfaceMode, shownInMode } from '@/store/interface-mode'
+import { $interfaceMode, $showsAdvancedChrome, shownInMode } from '@/store/interface-mode'
 import { $pinnedSessionIds, pinSession, restoreWorktree, unpinSession } from '@/store/layout'
 import { notifyError } from '@/store/notifications'
 import { $portalStatusBarOpen } from '@/store/portal-status-bar'
@@ -116,7 +116,6 @@ import {
 } from '../page-views'
 import { PetGenerateOverlay } from '../pet-generate/pet-generate-overlay'
 import { PortalStatusBar } from '../redesign/portal-status-bar'
-import { PortalStatusMenu } from '../redesign/portal-status-menu'
 import { FileActionDialogs } from '../right-sidebar/file-actions'
 import { RemoteFolderPicker } from '../right-sidebar/files/remote-picker'
 import { resetProjectTreeState } from '../right-sidebar/files/use-project-tree'
@@ -228,9 +227,10 @@ function PortalStatusBarSource(props: {
   chatOpen: boolean
   commandCenterOpen: boolean
 }) {
+  const advanced = useStore($showsAdvancedChrome)
   const open = useStore($portalStatusBarOpen)
 
-  return <PortalStatusBar>{open && <StatusbarSurface {...props} chatStatus />}</PortalStatusBar>
+  return <PortalStatusBar>{advanced && open && <StatusbarSurface {...props} chatStatus />}</PortalStatusBar>
 }
 
 function useStatusbarSurfaces(
@@ -274,6 +274,7 @@ function useStatusbarSurfaces(
             </>
           }
           onNavigate={item => actions.onNavigate(item)}
+          renderStatus={renderStatusbar}
         />
       )
     }),

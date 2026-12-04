@@ -14,9 +14,8 @@ import { $bindings, bindingsFor } from '@/store/keybinds'
 import { SESSION_SEARCH_FOCUS_EVENT } from '@/store/layout'
 import { $unreadFinishedSessionIds, markAllSessionsRead } from '@/store/session'
 import { ackAllSessionsRead } from '@/store/session-unread'
-// Brand mark, never translated. LAURI-PATCH(NO-MASTHEAD): the maker caption
-// ("// Nous Research") read as ego on the home surface — withdrawn; the wordmark stands alone.
-const WORDMARK = 'Hermes'
+
+import { PortalFilterMenu } from './portal-filter-menu'
 
 interface PortalSidebarSearch {
   open: boolean
@@ -62,15 +61,16 @@ export function usePortalSidebarSearch(setQuery: (query: string) => void): Porta
   return { open, id, inputRef, toggleRef, reveal, close }
 }
 
-/** The sidebar's header: the wordmark over its caption, the search button at the end. */
+/** The chats column header (HADESK-265): "Chats" heading (brand lives in the Global Nav Sidebar),
+ *  with filter & search controls at the end. */
 export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
   const { t } = useI18n()
   const hasUnread = useStoreSelector($unreadFinishedSessionIds, ids => ids.length > 0)
 
   return (
     <div className="portal-sidebar-head">
-      <div aria-hidden className="portal-sidebar-brand">
-        <span className="portal-sidebar-wordmark">{WORDMARK}</span>
+      <div className="portal-sidebar-brand">
+        <span className="portal-sidebar-wordmark">{t.simplifiedAgents.chats}</span>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {hasUnread ? (
@@ -89,6 +89,7 @@ export function PortalSidebarHead({ search }: { search: PortalSidebarSearch }) {
             </Button>
           </Tip>
         ) : null}
+        <PortalFilterMenu />
         <Tip label={t.sidebar.searchAria}>
           <Button
             aria-controls={search.open ? search.id : undefined}
