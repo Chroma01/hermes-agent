@@ -527,6 +527,15 @@ export interface ThemeContextValue {
   themeName: string
   /** What an unchosen skin resolves to in this shell (see defaultSkinName). */
   defaultThemeName: string
+  /**
+   * LAURI-PATCH(ARTWORK-OWNERSHIP): the Hermes background artworks belong to the
+   * default skin upstream (`themeName === defaultThemeName`), which silently
+   * unowned them for this fork once "portal" became the redesign default — the
+   * saved "nous" pick is Lauri's base skin and the artworks are the whole point
+   * of it (see the LAURI-PATCH note in redesign/portal-artwork.css). Nous keeps
+   * its artwork seat next to the shell default.
+   */
+  ownsArtwork: boolean
   mode: ThemeMode
   /** The light/dark switch the user picked. */
   resolvedMode: 'light' | 'dark'
@@ -557,6 +566,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   theme: nousTheme,
   themeName: defaultSkinName(false),
   defaultThemeName: defaultSkinName(false),
+  ownsArtwork: true,
   mode: 'light',
   resolvedMode: 'light',
   renderedMode: 'light',
@@ -750,6 +760,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       theme: paintedTheme,
       themeName: committedName,
       defaultThemeName: defaultSkinName(portalShell),
+      // Upstream's rule is `committedName === defaultSkinName(portalShell)`; the
+      // fork seats its base "nous" skin next to the portal default (LAURI-PATCH,
+      // interface) so the artwork picker never disappears under Lauri's skin.
+      // Keyed on the accent-retint base (accentOf), mirroring the customSkin rule.
+      ownsArtwork: (paintedTheme.accentOf ?? committedName) === 'nous'
+        || (paintedTheme.accentOf ?? committedName) === defaultSkinName(portalShell),
       mode,
       resolvedMode,
       renderedMode,

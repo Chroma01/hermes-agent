@@ -40,8 +40,7 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
   const { t, locale, isSavingLocale } = useI18n()
   const copy = appearanceOverviewCopy(locale)
   const pages = useSettingsPagesCopy()
-  const { defaultThemeName, themeName } = useTheme()
-  const ownsArtwork = themeName === defaultThemeName
+  const { ownsArtwork } = useTheme()
   const chatTextScale = useStore($chatTextScale)
   const tipsEnabled = useStore($tipsEnabled)
   const toursEnabled = useStore($toursEnabled)

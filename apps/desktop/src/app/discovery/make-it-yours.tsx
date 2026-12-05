@@ -45,8 +45,7 @@ export function MakeItYours() {
     comfortable: t.settings.appearance.sessionDensityComfortable,
     compact: t.settings.appearance.sessionDensityCompact
   }
-  const { defaultThemeName, mode, renderedMode, setMode, themeName } = useTheme()
-  const ownsArtwork = themeName === defaultThemeName
+  const { mode, renderedMode, setMode, ownsArtwork } = useTheme()
   const accent = useStore($portalAccent)
   const density = useStore($portalDensity)
   const choice = useStore($artworkChoice)
