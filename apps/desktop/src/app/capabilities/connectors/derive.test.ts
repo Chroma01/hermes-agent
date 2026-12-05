@@ -6,7 +6,15 @@ import { cardKey, deriveCards } from './derive'
 const LINEAR = { category: 'work', description: 'Issues', name: 'Linear', slug: 'linear' }
 
 function cardsFor(localStatus: 'needs-auth' | 'ok') {
-  const hosted = joinHostedConnectors({ accounts: [], catalog: [LINEAR], list: [], policy: EMPTY_POLICY })
+  // LAURI-PATCH: this fork curates the hosted catalog (see data/curated-hosted.ts); the fixture
+  // keeps the Linear row visible via the caller keep-list so the coexistence contract is tested.
+  const hosted = joinHostedConnectors({
+    accounts: [],
+    catalog: [LINEAR],
+    keepSlugs: new Set(['linear']),
+    list: [],
+    policy: EMPTY_POLICY
+  })
 
   const local = joinLocalServers({
     servers: { linear: { auth: 'oauth', url: 'https://mcp.linear.app/mcp' } },

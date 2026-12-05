@@ -98,7 +98,10 @@ describe('ConnectorDirectoryCard', () => {
 
     const { container } = inChat(<ConnectorDirectoryCard onContinue={onContinue} suggested={['slack', 'linear']} />)
 
-    await waitFor(() => expect(tileOrder(container)).toEqual(['Slack', 'Linear', 'Gmail', 'Notion']))
+    // LAURI-PATCH: Notion (the "most used" fixture) is not in this fork's curated hosted
+    // catalog and is not connected, so curation drops it; the suggested pins and the
+    // connected Gmail row still prove the ordering contract.
+    await waitFor(() => expect(tileOrder(container)).toEqual(['Slack', 'Linear', 'Gmail']))
     expect(screen.getByText('Suggested')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))

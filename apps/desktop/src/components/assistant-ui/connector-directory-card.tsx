@@ -105,7 +105,9 @@ interface DirectoryBodyProps extends ConnectorDirectoryCardProps {
 function DirectoryBody({ onContinue, owner, returnRoute, suggested = NO_SUGGESTIONS }: DirectoryBodyProps) {
   const { t } = useI18n()
   const copy = t.connectors
-  const hosted = useHostedConnectors(owner)
+  // LAURI-PATCH: suggested slugs bypass fork curation — an offered row must stay connectable.
+  const keepSlugs = useMemo(() => new Set<string>(suggested), [suggested])
+  const hosted = useHostedConnectors(owner, { keepSlugs })
   const abandoned = useStore($abandonedConnects)
   const operations = useStore($accountOperations)
   const freeTier = useStore($freeTierStatus)

@@ -135,6 +135,10 @@ export interface HostedJoinInput {
   accounts: readonly AccountRow[]
   catalog: readonly ConnectorCatalogRow[]
   list: readonly ConnectorListRow[]
+  /* LAURI-PATCH(SKILL/CURATOR): slugs the CALLER must see regardless of curation — a chat tool
+     card pins its `suggested` connectors, and hiding a row the agent just offered would strand
+     the connect flow. */
+  keepSlugs?: ReadonlySet<string>
   policy: ConnectorPolicyView
   rulesReadable?: boolean
 }
@@ -197,6 +201,7 @@ export function joinHostedConnectors({
   accounts,
   catalog,
   list,
+  keepSlugs,
   policy,
   rulesReadable = true
 }: HostedJoinInput): HostedConnectorInput[] {
@@ -206,6 +211,7 @@ export function joinHostedConnectors({
   const slugs = hostedSlugs({ catalog, list }).filter(
     slug =>
       CURATED_HOSTED_SLUGS.has(slug) ||
+      (keepSlugs?.has(slug) ?? false) ||
       list.some(candidate => candidate.connector === slug && candidate.connected === true) ||
       accountsFor(accounts, slug).length > 0
   )

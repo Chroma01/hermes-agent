@@ -90,7 +90,11 @@ export function useConnectorsListQuery(scope: ProfileScope, enabled = true) {
   })
 }
 
-export function useHostedConnectors(scope: ProfileScope): HostedConnectorsView {
+export function useHostedConnectors(
+  scope: ProfileScope,
+  // LAURI-PATCH: curation keep-list (see join.ts) — chat cards pass their suggested slugs.
+  options?: { keepSlugs?: ReadonlySet<string> }
+): HostedConnectorsView {
   const catalogSeed = useMemo(
     () => seedOptions<Awaited<ReturnType<typeof connectorCatalog>>>(scope, 'catalog'),
     [scope]
@@ -154,13 +158,14 @@ export function useHostedConnectors(scope: ProfileScope): HostedConnectorsView {
     const input = {
       accounts: accounts.data?.accounts ?? [],
       catalog: catalog.data?.connectors ?? [],
+      keepSlugs: options?.keepSlugs,
       list: list.data?.connectors ?? [],
       policy: policyView,
       rulesReadable: !rulesFailed
     }
 
     return { rows: joinHostedConnectors(input), titles: connectorTitles(input) }
-  }, [accounts.data, catalog.data, list.data, policyView, rulesFailed])
+  }, [accounts.data, catalog.data, list.data, options?.keepSlugs, policyView, rulesFailed])
 
   const phase = hostedPhase({
     available: list.data?.available,
