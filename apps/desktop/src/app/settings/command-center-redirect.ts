@@ -10,5 +10,5 @@ export function commandCenterRedirectTarget(search: string): string {
     return NEW_CHAT_ROUTE
   }
 
-  return section === 'usage' ? `${SETTINGS_ROUTE}?tab=usage` : `${SETTINGS_ROUTE}?tab=system`
+  return `${SETTINGS_ROUTE}?tab=system`
 }

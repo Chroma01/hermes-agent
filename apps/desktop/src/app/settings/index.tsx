@@ -16,7 +16,6 @@ import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
 import {
   Activity,
   Archive,
-  BarChart3,
   Bell,
   CloudUpload,
   Cpu,
@@ -85,7 +84,6 @@ import { resolveSettingsSubpage, settingsSubpageIcon, settingsSubpages } from '.
 import { SystemSettings } from './system'
 import { SystemStatusItemsContext } from './system/status-items-context'
 import type { SettingsPageProps, SettingsView as SettingsViewId } from './types'
-import { UsageSettings } from './usage'
 import { vaultOwnerKey, VaultSettings } from './vault-settings'
 import { useWebAccessAvailable, WebAccessSettings } from './web-access-settings'
 
@@ -101,7 +99,7 @@ const SETTINGS_VIEWS: readonly SettingsViewId[] = [
   'keys',
   'vault',
   'notifications',
-  'usage',
+  // LAURI-PATCH(USAGE-REMOVAL): 'usage' page stripped — deep links to it fall back to the default view.
   'system',
   'sessions',
   'backup',
@@ -122,9 +120,9 @@ const SUBPAGE_VIEWS: Partial<Record<SettingsViewId, ComponentType<{ subpage?: st
 }
 
 // Redesign-only Settings pages whose content the Command Center used to own.
+// LAURI-PATCH(USAGE-REMOVAL): `usage` stripped with the destination.
 const REDESIGN_SETTINGS_PAGES: Partial<Record<SettingsViewId, ComponentType>> = {
-  system: SystemSettings,
-  usage: UsageSettings
+  system: SystemSettings
 }
 
 /** The Settings pages that carry the page hero band (Account & Plan's overview 18563:12067, Machines
@@ -290,13 +288,7 @@ function redesignDestinationGroups(
   }
 
   return [
-    {
-      active: activeView === 'usage',
-      icon: BarChart3,
-      id: 'usage',
-      label: t.commandCenter.sections.usage,
-      onSelect: () => setActiveView('usage')
-    },
+    // LAURI-PATCH(USAGE-REMOVAL): the simplified rail's Usage entry is stripped too.
     {
       active: activeView === 'system',
       icon: Activity,

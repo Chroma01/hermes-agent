@@ -6,8 +6,9 @@ it('sends the retired Sessions panel to Chats', () => {
   expect(commandCenterRedirectTarget('?section=sessions')).toBe('/')
 })
 
-it('sends usage to Settings ▸ Usage', () => {
-  expect(commandCenterRedirectTarget('?section=usage')).toBe('/settings?tab=usage')
+it('sends usage to Settings ▸ System', () => {
+  // LAURI-PATCH(USAGE-REMOVAL): this fork strips the Usage page; old usage links land on System.
+  expect(commandCenterRedirectTarget('?section=usage')).toBe('/settings?tab=system')
 })
 
 it.each(['?section=system', '?section=maintenance', '', '?foo=bar'])(

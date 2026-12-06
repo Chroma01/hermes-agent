@@ -78,17 +78,13 @@ it('lists every config section and standalone destination once', () => {
   expect(ids).toContain('set-gateway')
 })
 
-it('adds Usage and System to the redesign search with the moved Command Center terms', () => {
+it('adds System to the redesign search with the moved Command Center terms', () => {
   const rows = items(true)
-  const usage = rows.find(row => row.tab === 'usage')!
   const system = rows.find(row => row.tab === 'system')!
 
-  expect([usage.label, usage.id]).toEqual(['Usage', 'set-usage'])
-  expect([usage.label, usage.id]).toEqual([rail.usage, 'set-usage'])
-  expect(usage.label).toBe('Usage')
+  // LAURI-PATCH(USAGE-REMOVAL): the Usage destination is stripped; only System carries the terms.
+  expect(rows.find(row => row.tab === 'usage')).toBeUndefined()
   expect(system.label).toBe('System')
-  expect(matches(usage, 'command center')).toBe(true)
-  expect(matches(usage, 'tokens')).toBe(true)
   expect(matches(system, 'command center')).toBe(true)
   expect(matches(system, 'logs')).toBe(true)
   expect(matches(system, 'maintenance')).toBe(true)

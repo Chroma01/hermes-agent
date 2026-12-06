@@ -1,6 +1,6 @@
 import { codiconIcon } from '@/components/ui/codicon'
 import type { Translations } from '@/i18n'
-import { Activity, Archive, BarChart3, Globe, type IconComponent, Info, KeyRound, Settings2, Zap } from '@/lib/icons'
+import { Activity, Archive, Globe, type IconComponent, Info, KeyRound, Settings2, Zap } from '@/lib/icons'
 
 
 import { SECTIONS } from '../settings/constants'
@@ -19,7 +19,6 @@ type SettingsDestinationKey =
   | 'providerAccounts'
   | 'providerApiKeys'
   | 'system'
-  | 'usage'
 
 interface SettingsDestination {
   icon: IconComponent
@@ -63,13 +62,8 @@ const DESTINATIONS: readonly SettingsDestination[] = [
     key: 'archivedChats',
     tab: 'sessions'
   },
-  {
-    icon: BarChart3,
-    keywords: ['command center', 'usage', 'tokens', 'cost', 'analytics', 'models'],
-    key: 'usage',
-    portalOnly: true,
-    tab: 'usage'
-  },
+  // LAURI-PATCH(USAGE-REMOVAL): the Usage destination is stripped from this fork; command-center
+  // usage links land on System, and no rail/palette entry points at a usage page.
   {
     icon: Activity,
     keywords: ['command center', 'system', 'logs', 'maintenance', 'doctor', 'status', 'troubleshooting', 'health'],
@@ -91,9 +85,7 @@ const REDESIGN_SECTIONS: Partial<Record<SettingsDestinationKey, RedesignSettings
   about: 'about',
   archivedChats: 'sessions',
   gateway: 'gateway',
-  system: 'system',
-  usage: 'usage'
-
+  system: 'system'
 }
 
 export interface SettingsDestinationItem {

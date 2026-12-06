@@ -10,7 +10,8 @@ import type { SettingsView } from './types'
  *  column and the global rail's Settings menu both list exactly these, under the same names. */
 export const REDESIGN_SETTINGS_SECTIONS = [
   // LAURI-PATCH(BILLING-REMOVAL): 'billing' ("Account & Plan") is stripped from this fork.
-  'usage',
+  // LAURI-PATCH(USAGE-REMOVAL): 'usage' (token/credit stats) is stripped too — Lauri wants no
+  // usage destination anywhere; command-center usage links land on System instead.
   'config:appearance',
   'notifications',
   'keybinds',
@@ -36,7 +37,7 @@ export function redesignSettingsLabels(
 ): Record<RedesignSettingsSection, string> {
   return {
     // LAURI-PATCH(BILLING-REMOVAL): no `billing` label — the destination is stripped.
-    usage: t.commandCenter.sections.usage,
+    // LAURI-PATCH(USAGE-REMOVAL): no `usage` label — the destination is stripped.
     'config:appearance': configSectionLabel(t, 'appearance'),
     notifications: t.settings.nav.notifications,
     keybinds: t.settings.nav.keybinds,
@@ -146,7 +147,7 @@ const REDESIGN_LANDING_PAGES: Partial<Record<SettingsView, string>> = {
 /** Pages the redesign draws as one destination: the landing renders every subpage's content, so the
  *  rail lists none of them (related pages filed under the group, like Web access, stay). */
 const REDESIGN_SINGLE_PAGES: ReadonlySet<string> = new Set([
-  'usage',
+  // LAURI-PATCH(USAGE-REMOVAL): 'usage' dropped with the destination.
   'system',
   'notifications',
   'keybinds',

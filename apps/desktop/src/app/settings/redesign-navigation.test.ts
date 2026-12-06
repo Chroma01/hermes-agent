@@ -68,7 +68,7 @@ it('keeps primary settings compact and exposes every advanced route within the t
   const result = redesignSettingsNavigation([
     group('providers', [group('pview:accounts'), group('pview:keys')]),
     // LAURI-PATCH(BILLING-REMOVAL): billing rail entry removed; usage (local command center) stays.
-    group('usage'),
+    // LAURI-PATCH(USAGE-REMOVAL): usage removed too — the rail leads with Appearance.
     group('config:appearance'),
     group('notifications'),
     group('keybinds'),
@@ -82,7 +82,7 @@ it('keeps primary settings compact and exposes every advanced route within the t
   ])
 
   expect(result.map(item => item.id)).toEqual([
-    'usage',
+    // LAURI-PATCH(USAGE-REMOVAL): no usage entry; Appearance leads the rail.
     'config:appearance',
     'notifications',
     'keybinds',
