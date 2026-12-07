@@ -340,6 +340,35 @@ function messageInterrupted(metadata: SessionMessage['display_metadata']): boole
   return parseDisplayMetadata(metadata)?.interrupted === true
 }
 
+// LAURI-PATCH: the `no_agent` cron path posts a job's report into the chat that
+// owns the job as a user-role note (gateway/session_completion_notes; the text
+// carries cron/scheduler_delivery's `Cronjob Response:` wrapper). Upstream
+// hydrates that row as a plain user turn — alternation-safe for the model, but
+// the reader sees a two-line-clamped bubble of text nobody sent them. The
+// gateway wrote it, so show it as a delivered assistant message with its full
+// markdown. Only the wrapper-marked shape qualifies; ordinary internal wake
+// prompts keep their current rendering.
+const CRON_DELIVERY_PREFIX = 'Cronjob Response:'
+
+function isCronDeliveryNote(message: SessionMessage): boolean {
+  return (
+    message.role === 'user' &&
+    message.display_kind === 'internal_notification' &&
+    typeof message.content === 'string' &&
+    message.content.startsWith(CRON_DELIVERY_PREFIX)
+  )
+}
+
+// Drop the delivery wrapper ("Cronjob Response: <job>\n(job_id: …)\n---") so the
+// digest's own heading leads the bubble; the job name is already the chat name.
+function cronDeliveryBody(content: unknown): string {
+  return typeof content === 'string'
+    ? content
+        .replace(/^Cronjob Response:[^\n]*\r?\n(?:\([^)\r\n]*\)\r?\n)?(?:-{3,}[^\n]*\r?\n)?/, '')
+        .trim()
+    : ''
+}
+
 function pluginCardField(message: SessionMessage): Pick<ChatMessage, 'pluginCard'> {
   if (message.display_kind !== 'plugin_card') {
     return {}
@@ -652,6 +681,31 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
       pendingToolRows += 1
 
       return
+    }
+
+    // LAURI-PATCH: see isCronDeliveryNote — a watcher report delivered as a note
+    // is the gateway speaking, not the human; draw it as its own assistant
+    // bubble (full markdown, no two-line clamp) and keep it standing between
+    // neighbouring turns, exactly like the visible user row it replaced.
+    if (isCronDeliveryNote(message)) {
+      const body = cronDeliveryBody(message.content)
+
+      if (body) {
+        flushPendingTools(index)
+        activeAssistantIndex = null
+        const noteRowId = message.row_id ?? (typeof message.id === 'number' ? message.id : undefined)
+
+        result.push({
+          id: `${message.timestamp || Date.now()}-${index}-cron-note`,
+          role: 'assistant',
+          parts: [assistantTextPart(body, message.timestamp)],
+          ...(noteRowId !== undefined ? { durableComplete: true, rowId: noteRowId } : {}),
+          ...(message.timestamp !== undefined ? { timestamp: message.timestamp } : {})
+        })
+        stoppedBubble = null
+
+        return
+      }
     }
 
     const content =
