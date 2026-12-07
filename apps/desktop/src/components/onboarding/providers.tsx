@@ -13,7 +13,6 @@ const PROVIDER_ORDER: Record<string, number> = {
   'openai-codex': 1,
   'minimax-oauth': 2,
   'qwen-oauth': 3,
-  'xai-oauth': 4,
   anthropic: 5,
   'claude-code': 6
 }

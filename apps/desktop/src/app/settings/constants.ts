@@ -30,6 +30,10 @@ import type { DesktopConfigSection } from './types'
 // prefixes (``MINIMAX_CN_``) correctly beat their general parents
 // (``MINIMAX_``). New providers should be added here so they get their
 // own card in Settings → Keys instead of being lumped into "Other".
+// LAURI-PATCH: xAI/Grok is intentionally absent from this fork — the XAI_
+// provider card and the 'xai' entries in ENUM_OPTIONS stt/tts pickers are
+// removed; runtime support (helpers BUILTIN_* sets) is left intact so a
+// hand-edited config still works.
 interface ProviderPrefix {
   prefix: string
   name: string
@@ -74,13 +78,6 @@ export const PROVIDER_GROUPS: ProviderPrefix[] = [
     description: 'Claude API access (Sonnet, Opus, Haiku)',
     docsUrl: 'https://console.anthropic.com/settings/keys',
     priority: 2
-  },
-  {
-    prefix: 'XAI_',
-    name: 'xAI',
-    description: 'Grok models (use OAuth for SuperGrok / Premium+)',
-    docsUrl: 'https://console.x.ai/',
-    priority: 3
   },
   {
     prefix: 'GOOGLE_',
@@ -250,7 +247,7 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
   'stt.local.model': ['tiny', 'base', 'small', 'medium', 'large-v3', 'turbo'],
   // Speech-to-text backends — kept in sync with BUILTIN_STT_PROVIDERS in
   // speech/transcription/settings.py (local_command is auto-detected, not picked).
-  'stt.provider': ['local', 'groq', 'openai', 'mistral', 'xai', 'elevenlabs', 'deepinfra'],
+  'stt.provider': ['local', 'groq', 'openai', 'mistral', 'elevenlabs', 'deepinfra'],
   // How the desktop voice conversation is wired — speech/voice/live.py owns the
   // gpt-live branch (one full-duplex voice model delegating to Hermes).
   'voice.voice_chat_mode': ['chained', 'gpt-live'],
@@ -350,7 +347,6 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
     'edge',
     'elevenlabs',
     'openai',
-    'xai',
     'minimax',
     'mistral',
     'gemini',

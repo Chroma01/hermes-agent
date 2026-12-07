@@ -118,12 +118,6 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
     docsUrl: 'https://aistudio.google.com/app/apikey'
   },
   {
-    id: 'xai',
-    name: 'xAI Grok',
-    envKey: 'XAI_API_KEY',
-    docsUrl: 'https://console.x.ai/'
-  },
-  {
     id: 'local',
     name: 'Local / custom endpoint',
     envKey: 'OPENAI_BASE_URL',

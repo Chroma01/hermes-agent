@@ -204,7 +204,7 @@ describe('settings helpers', () => {
     it('appends a hand-typed value not in the known list so it stays selected', () => {
       const opts = enumOptionsFor('tts.provider', 'my-custom-command-tts', config)
       expect(opts).toContain('my-custom-command-tts')
-      expect(opts).toContain('xai')
+      expect(opts).toContain('openai')
     })
 
     it('surfaces user-defined command-type TTS providers (canonical providers nesting + legacy)', () => {
