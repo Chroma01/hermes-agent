@@ -1,0 +1,1 @@
+import{T as e}from"./storage-C65rkx8B.js";function t(t){return(e()?t.metaKey:t.ctrlKey)&&!t.shiftKey&&t.key.toLowerCase()===`l`}export{t};

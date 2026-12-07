@@ -1,0 +1,1 @@
+export{xd as createJavaScriptRegexEngine}from"./shiki-C5Nds5rx.js";

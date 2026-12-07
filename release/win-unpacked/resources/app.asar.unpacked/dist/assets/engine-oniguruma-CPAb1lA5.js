@@ -1,0 +1,1 @@
+export{if as createOnigurumaEngine}from"./shiki-C5Nds5rx.js";

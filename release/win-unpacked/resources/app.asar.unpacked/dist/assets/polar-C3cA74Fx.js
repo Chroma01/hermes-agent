@@ -1,0 +1,1 @@
+export{vc as default}from"./shiki-C5Nds5rx.js";

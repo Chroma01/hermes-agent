@@ -1,0 +1,1 @@
+import{o as e}from"./rolldown-runtime-C_s2cVnS.js";import{H as t,U as n}from"./vendor-react-Bq4Io_cP.js";var r=n(),i=e(t(),1);function a(e){let t=(0,r.c)(2),{art:n}=e,a;return t[0]===n?a=t[1]:(a=(0,i.jsx)(`div`,{"aria-hidden":!0,className:`portal-page-hero`,"data-art":n}),t[0]=n,t[1]=a),a}export{a as t};
