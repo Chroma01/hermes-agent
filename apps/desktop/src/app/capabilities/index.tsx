@@ -606,11 +606,12 @@ function capabilitiesShellMeta({
   }
 
   return {
-    // Hermes Market's category page draws the HADESK-387 breadcrumb/H1 itself, like Connections'
+    // Armory's category page draws the HADESK-387 breadcrumb/H1 itself, like Connections'
     // category page; the shell hides its header and tabs while it is open.
     hideHeader: catalogDrilldown,
     pageDescription: presentation.pageTitle && !catalogDrilldown ? description : undefined,
-    pageTitle: presentation.pageTitle && !catalogDrilldown ? 'Hermes Market' : undefined,
+    // LAURI-PATCH: 'Armory' replaces upstream's 'Hermes Market' (see catalog-drilldown.tsx).
+    pageTitle: presentation.pageTitle && !catalogDrilldown ? 'Armory' : undefined,
     tabs
   }
 }

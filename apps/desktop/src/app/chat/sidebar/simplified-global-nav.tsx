@@ -952,7 +952,8 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     },
     {
       id: 'capabilities',
-      label: 'Hermes Market',
+      // LAURI-PATCH: renamed from "Hermes Market" (fork term: Armory).
+      label: 'Armory',
       icon: 'plug',
       area: 'capabilities',
       route: CAPABILITIES_ROUTE,

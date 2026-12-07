@@ -284,7 +284,10 @@ export function historyLastActive(
       ? relativeTime(seconds * 1000, nowMs, locale)
       : days === 1
         ? relativeTime(nowMs - DAY, nowMs, locale)
-        : formatDate(date)
+        : // LAURI-PATCH: upstream dropped `locale` here, so the "older" date
+          // branch formatted in the OS locale (fi) regardless of the app
+          // language; the test pins en-US. Pass the locale through.
+          formatDate(date, locale)
 
   return { label: label.charAt(0).toLocaleUpperCase(locale) + label.slice(1), absolute }
 }
