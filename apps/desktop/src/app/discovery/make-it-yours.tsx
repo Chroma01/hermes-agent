@@ -5,11 +5,10 @@ import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { recordIaAction } from '@/store/ia-metrics'
-import type { IaAction } from '@/store/ia-metrics-contract'
+import { themeModePick } from '@/store/ia-metrics-contract'
 import { $portalAccent, pickPortalAccent, PORTAL_ACCENTS } from '@/store/portal-accent'
 import { $portalDensity, PORTAL_DENSITIES, setPortalDensity } from '@/store/portal-density'
 import { useTheme } from '@/themes/context'
-import type { ThemeMode } from '@/themes/context'
 
 import {
   $artworkChoice,
@@ -25,12 +24,6 @@ import { appearanceAdvancedCopy } from '../settings/appearance-advanced-copy'
 import { useFirstTimeCopy } from './first-time-copy'
 // Automatic follows the OS (`prefers-color-scheme`), the default for someone who has never picked.
 const MODES = ['system', 'light', 'dark'] as const
-
-// The published IA counter is a light / dark pick; Auto is the default, not a pick, so it has none.
-const MODE_PICKS: Partial<Record<ThemeMode, IaAction>> = {
-  light: 'ia.theme_pick.mode_light',
-  dark: 'ia.theme_pick.mode_dark'
-}
 
 /**
  * "Make it yours" (Figma 18695:18059): eight colours, automatic / light / dark, comfortable or
@@ -140,7 +133,7 @@ export function MakeItYours() {
                   onChange={() => {
                     triggerHaptic('crisp')
                     setMode(option)
-                    const pick = MODE_PICKS[option]
+                    const pick = themeModePick(option)
                     if (pick) {
                       recordIaAction(pick)
                     }
@@ -193,6 +186,7 @@ export function MakeItYours() {
                         onChange={() => {
                           triggerHaptic('crisp')
                           setArtworkShown(false)
+                          recordIaAction('ia.theme_pick.art_none')
                         }}
                         type="radio"
                         value={NO_ARTWORK}
@@ -221,6 +215,7 @@ export function MakeItYours() {
                       onChange={() => {
                         triggerHaptic('crisp')
                         chooseArtwork(entry)
+                        recordIaAction('ia.theme_pick.art_custom')
                       }}
                       type="radio"
                       value={entry}

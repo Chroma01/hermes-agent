@@ -247,7 +247,8 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
   'stt.local.model': ['tiny', 'base', 'small', 'medium', 'large-v3', 'turbo'],
   // Speech-to-text backends — kept in sync with BUILTIN_STT_PROVIDERS in
   // speech/transcription/settings.py (local_command is auto-detected, not picked).
-  'stt.provider': ['local', 'groq', 'openai', 'mistral', 'elevenlabs', 'deepinfra'],
+  // LAURI-PATCH(XAI-REMOVAL): 'xai' stays out of the fork's option lists; 'nous' is upstream's new entry.
+  'stt.provider': ['local', 'groq', 'openai', 'nous', 'mistral', 'elevenlabs', 'deepinfra'],
   // How the desktop voice conversation is wired — speech/voice/live.py owns the
   // gpt-live branch (one full-duplex voice model delegating to Hermes).
   'voice.voice_chat_mode': ['chained', 'gpt-live'],
@@ -347,6 +348,8 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
     'edge',
     'elevenlabs',
     'openai',
+    // LAURI-PATCH(XAI-REMOVAL): 'xai' voice ids stay out of the fork's tts provider list.
+    'nous',
     'minimax',
     'mistral',
     'gemini',

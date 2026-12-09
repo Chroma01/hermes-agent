@@ -610,7 +610,7 @@ function capabilitiesShellMeta({
     // category page; the shell hides its header and tabs while it is open.
     hideHeader: catalogDrilldown,
     pageDescription: presentation.pageTitle && !catalogDrilldown ? description : undefined,
-    // LAURI-PATCH: 'Armory' replaces upstream's 'Hermes Market' (see catalog-drilldown.tsx).
+    // LAURI-PATCH: 'Armory' replaces upstream's 'Armory' (see catalog-drilldown.tsx).
     pageTitle: presentation.pageTitle && !catalogDrilldown ? 'Armory' : undefined,
     tabs
   }

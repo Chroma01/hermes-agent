@@ -12,6 +12,7 @@ export const REDESIGN_SETTINGS_SECTIONS = [
   // LAURI-PATCH(BILLING-REMOVAL): 'billing' ("Account & Plan") is stripped from this fork.
   // LAURI-PATCH(USAGE-REMOVAL): 'usage' (token/credit stats) is stripped too — Lauri wants no
   // usage destination anywhere; command-center usage links land on System instead.
+  'config:model',
   'config:appearance',
   'notifications',
   'keybinds',
@@ -38,6 +39,7 @@ export function redesignSettingsLabels(
   return {
     // LAURI-PATCH(BILLING-REMOVAL): no `billing` label — the destination is stripped.
     // LAURI-PATCH(USAGE-REMOVAL): no `usage` label — the destination is stripped.
+    'config:model': copy.models,
     'config:appearance': configSectionLabel(t, 'appearance'),
     notifications: t.settings.nav.notifications,
     keybinds: t.settings.nav.keybinds,
@@ -135,6 +137,7 @@ export function redesignSettingsNavigation(
 }
 
 const REDESIGN_LANDING_PAGES: Partial<Record<SettingsView, string>> = {
+  'config:model': 'main',
   'config:appearance': 'general',
   billing: 'overview',
   notifications: 'alerts',

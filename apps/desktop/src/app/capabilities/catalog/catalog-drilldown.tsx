@@ -5,13 +5,13 @@ import { PageBreadcrumb } from '@/app/redesign/page-breadcrumb'
 import { useI18n } from '@/i18n'
 
 import { type CatalogEntry, type CatalogKind, catalogLabel } from './catalog-data'
-import type { CatalogFacets, CatalogSort } from './catalog-query'
+import type { CatalogFacets, CatalogSortChoice } from './catalog-query'
 import { categoryKey, categoryLabel, type SkillCategoryGrouping } from './skills-category-groups'
 
-// LAURI-PATCH: this fork renamed "Hermes Market" to "Armory" everywhere the
+// LAURI-PATCH: this fork renamed "Armory" to "Armory" everywhere the
 // destination is displayed (nav label, page title, breadcrumb root, palette
 // rows, skeleton, overview copy in 9 locales). MARKET_TITLE is the breadcrumb
-// root; upstream still says Hermes Market at this line on every merge.
+// root; upstream still says Armory at this line on every merge.
 const MARKET_TITLE = 'Armory'
 
 export interface CatalogDrilldown {
@@ -25,7 +25,7 @@ export interface CatalogDrilldown {
   /** The facets Back puts back: the same chips and rank the shelf was reached under. */
   previousFacets: CatalogFacets
   previousQuery: string
-  previousSort: CatalogSort
+  previousSort: CatalogSortChoice
   /** The content key the shelves were on; Back settles on it before restoring the offset. */
   returnKey: string
   /** The page's scroll offset at the click; restored once the shelves are mounted again. */
@@ -36,7 +36,7 @@ interface UseCatalogDrilldownOptions {
   facets: CatalogFacets
   entries: CatalogEntry[]
   query: string
-  sort: CatalogSort
+  sort: CatalogSortChoice
   /** The applied content key (facets + query + sort), used to know when Back has settled. */
   currentKey: string
   /** The redesigned catalog only: Classic keeps its plain category filter. */
@@ -48,7 +48,7 @@ interface UseCatalogDrilldownOptions {
   onChoose: (values: readonly string[]) => void
   onRestoreFacets: (facets: CatalogFacets) => void
   onRestoreQuery: (query: string) => void
-  onRestoreSort: (sort: CatalogSort) => void
+  onRestoreSort: (sort: CatalogSortChoice) => void
   /** The page header hides while a category page is open; the shell owns that frame. */
   onActiveChange?: (active: boolean) => void
 }

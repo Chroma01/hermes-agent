@@ -100,6 +100,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
     expect(rows).toEqual([
       // LAURI-PATCH(BILLING-REMOVAL + USAGE-REMOVAL): no billing/usage rows on the home in this fork.
       `${labels.sessions}${copy.rows.sessions}`,
+      `${copy.modelsRowLabel}${copy.rows.models}`,
       `Providers & Keys${copy.rows.providers}`,
       `${labels['config:appearance']}${copy.rows.appearance}`,
       `${labels.notifications}${copy.rows.notifications}`,
@@ -146,6 +147,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
     // LAURI-PATCH(BILLING-REMOVAL + USAGE-REMOVAL): the Account & Plan and Usage rows are
     // stripped with their sections in this fork (see the row-order test above).
     ['Chats & History', 'sessions'],
+    ['Models & fallbacks', 'config:model'],
     ['Appearance', 'config:appearance'],
     ['Notifications', 'notifications'],
     ['Keyboard Shortcuts', 'keybinds'],
