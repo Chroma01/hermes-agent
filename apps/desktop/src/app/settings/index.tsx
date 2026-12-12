@@ -378,8 +378,10 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
   const [activeView] = useRouteEnumParam(
     'tab',
     SETTINGS_VIEWS,
-    // LAURI-PATCH(BILLING-REMOVAL): 'billing' is stripped; the redesigned shell lands on Appearance.
-    (simplified ? 'config:appearance' : 'config:model') as SettingsViewId
+    // LAURI-PATCH(BILLING-REMOVAL): 'billing' is stripped. The redesigned shell lands on the
+    // first rail option (Models), matching how fresh menus open on their first choice — Lauri
+    // found landing on Appearance wrong (2026-12-12).
+    'config:model' as SettingsViewId
   )
 
   useEffect(() => recordSettingsUse(showsHome, activeView), [activeView, showsHome])
