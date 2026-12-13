@@ -52,12 +52,13 @@ import { isSecondaryWindow } from '@/store/windows'
 import { MessageRenderBoundary } from '../message-render-boundary'
 import { PendingApprovalStack } from '../tool/approval'
 
-import { BranchForkMarker, spliceBranchForkMarker, useThreadBranchFork } from './fork-marker'
+import { spliceBranchForkMarker, useThreadBranchFork } from './fork-marker'
 import { threadJumpAnimation } from './jump-scroll'
 import { responseMessageRole, ResponseMessages } from './response-group'
 import { SegmentContinuesFromCard, SegmentContinuesInCard } from './segment-continuation'
 import { transcriptIdentitySignature, TranscriptRowKeys, TranscriptRowKeysContext } from './row-keys'
 import { holdSessionSwitching } from './session-switching'
+import { TranscriptOpening } from './transcript-opening'
 import { resolveShowEarlierAction, useTranscriptWindow } from './transcript-window'
 import { useMessagesBelow } from './use-messages-below'
 import { usePrependMeasurementKeys } from './use-prepend-measurement-keys'
@@ -1969,7 +1970,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
             onClick={showEarlier}
             visible={!renderEmpty && (hiddenCount > 0 || olderAvailable)}
           />
-          <BranchForkMarker fork={branch.fork} visible={renderEmpty} />
+          <TranscriptOpening callLines={!(hiddenCount > 0 || olderAvailable)} fork={branch.fork} renderEmpty={renderEmpty} />
           {renderEmpty ? (
             <div className="grid flex-1 grid-rows-[minmax(0,1fr)_auto] gap-(--conversation-turn-gap)">{emptyPlaceholder}</div>
           ) : (
