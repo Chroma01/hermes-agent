@@ -507,7 +507,12 @@ describe('LinearIssueCardBody', () => {
 
     expect(screen.getByRole('img', { name: 'Assignee' })).toBeTruthy()
     expect(container.querySelector('.linear-issue-card-assignee')?.textContent).toBe('Mark')
-    expect(container.querySelector('.linear-issue-card-age')?.textContent).toBe('2 days ago')
+    // LAURI-PATCH(LOCALE-TEST): the age is rendered with the OS default locale (no locale prop
+    // is passed), so hard-coding "2 days ago" only holds on an en-CI box — on a Finnish system
+    // the same short-style formatter yields "toissap.". Mirror the component's own formatter.
+    expect(container.querySelector('.linear-issue-card-age')?.textContent).toBe(
+      new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'short' }).format(-2, 'day')
+    )
     // The workspace is in the link itself; the footer gives the assignee the room instead.
     expect(container.querySelector('.linear-issue-card-workspace')).toBeNull()
   })

@@ -42,7 +42,9 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
   const { t, locale, isSavingLocale } = useI18n()
   const copy = appearanceOverviewCopy(locale)
   const pages = useSettingsPagesCopy()
-  const { ownsArtwork } = useTheme()
+  // LAURI-PATCH(ARTWORK-OWNERSHIP): ownsArtwork comes from the theme context ('nous' rule);
+  // upstream's inline `themeName === defaultThemeName` would disable the artwork rows on this fork.
+  const { defaultThemeName, setTheme, ownsArtwork } = useTheme()
   const chatTextScale = useStore($chatTextScale)
   const tipsEnabled = useStore($tipsEnabled)
   const toursEnabled = useStore($toursEnabled)
@@ -99,7 +101,12 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
             <AccentRow />
             <SidebarViewRow />
           </SettingsCard>
-          {ownsArtwork && <ArtworkPicker />}
+          <ArtworkPicker
+            disabled={!ownsArtwork}
+            disabledNote={copy.artworkDisabledNote}
+            onResetTheme={() => setTheme(defaultThemeName)}
+            resetThemeLabel={copy.switchToPortal}
+          />
         </section>
 
         <SettingsGroup meta={forHost(pages.savedHere)} title={copy.reading}>
@@ -152,18 +159,28 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
                 }}
               />
             </div>
-            {ownsArtwork && (
-              <ToggleRow
-                checked={artworkChoice !== NO_ARTWORK}
-                description={copy.artworkDescription}
-                id={settingElementId(ids.artwork)}
-                label={copy.artwork}
-                onChange={shown => {
-                  setArtworkShown(shown)
-                  recordIaAction(shown ? 'ia.theme_pick.art_default' : 'ia.theme_pick.art_none')
-                }}
-              />
-            )}
+            <ToggleRow
+              below={
+                !ownsArtwork && (
+                  <RowFootnoteAction onClick={() => setTheme(defaultThemeName)}>
+                    {copy.switchToPortal}
+                  </RowFootnoteAction>
+                )
+              }
+              checked={ownsArtwork && artworkChoice !== NO_ARTWORK}
+              description={ownsArtwork ? copy.artworkDescription : copy.artworkDisabledNote}
+              disabled={!ownsArtwork}
+              id={settingElementId(ids.artwork)}
+              label={copy.artwork}
+              onChange={shown => {
+                if (!ownsArtwork) {
+                  return
+                }
+
+                setArtworkShown(shown)
+                recordIaAction(shown ? 'ia.theme_pick.art_default' : 'ia.theme_pick.art_none')
+              }}
+            />
           </SettingsCard>
         </SettingsGroup>
 

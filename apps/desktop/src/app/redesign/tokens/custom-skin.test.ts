@@ -49,7 +49,6 @@ describe('the default Portal skin keeps Figma navy', () => {
       '--portal-sidebar-background',
       '--portal-page-background',
       '--portal-surface-card',
-      '--portal-settings-card',
       '--portal-surface-collection',
       '--portal-welcome-card',
       '--portal-surface-chrome',
@@ -58,11 +57,16 @@ describe('the default Portal skin keeps Figma navy', () => {
       expect(value(portal, name), name).toContain('var(--portal-surface-tint)')
       expect(value(portal, name), name).not.toContain('var(--portal-raw-blue)')
     }
+    // LAURI-PATCH(HUE-LADDER-169957): upstream's #169957 hue-ladder pass delegated the
+    // settings card to the lifted surface card — the tint reaches it one hop away now.
+    expect(value(portal, '--portal-settings-card')).toBe('var(--portal-surface-card)')
   })
 
   it('keeps the stage and floating fills exactly as drawn', () => {
+    // LAURI-PATCH(HUE-LADDER-169957): the refined 3-column hue ladder mixes the stage from
+    // tint 35% under the black 85% cap (was tint 60% before upstream's #169957 pass).
     expect(value(portal, '--portal-surface-stage')).toContain('var(--portal-raw-black) 85%')
-    expect(value(portal, '--portal-surface-stage')).toContain('var(--portal-surface-tint) 60%')
+    expect(value(portal, '--portal-surface-stage')).toContain('var(--portal-surface-tint) 35%')
     expect(value(portal, '--portal-surface-elevated')).toBe('var(--portal-raw-elevated-dark)')
     expect(value(raw, '--portal-raw-elevated-dark')).toBe('#0d0d1e')
   })
