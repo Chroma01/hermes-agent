@@ -19,8 +19,7 @@ import {
 import {
   type Animation,
   type GetTargetScrollTop,
-  type ScrollToBottom,
-  useStickToBottom
+  type ScrollToBottom
 } from 'use-stick-to-bottom'
 
 import { useComposerSurfaceId } from '@/app/chat/composer/scope'
@@ -63,6 +62,7 @@ import { TranscriptOpening } from './transcript-opening'
 import { resolveShowEarlierAction, useTranscriptWindow } from './transcript-window'
 import { useMessagesBelow } from './use-messages-below'
 import { usePrependMeasurementKeys } from './use-prepend-measurement-keys'
+import { type ReaderHold, useReaderHold } from './use-reader-hold'
 import { useScrollbackRelease } from './use-scrollback-release'
 import { useStickyPromptClip } from './use-sticky-prompt-clip'
 import { useThreadResizePin } from './use-thread-resize-pin'
@@ -576,23 +576,6 @@ function ThreadComposerClearance({
   )
 }
 
-// A historical window is a static display page; use-stick-to-bottom must
-// never snap scrollTop down to the bottom of a newly appended historical page
-// (including the final page that retires newerAvailable) and skip past the
-// rows the reader is scrolling into.
-function useThreadScrollTarget(isHistorical: boolean): GetTargetScrollTop {
-  const isHistoricalRef = useRef(false)
-  isHistoricalRef.current = isHistorical
-
-  return useCallback<GetTargetScrollTop>((target, context) => {
-    if (isHistoricalRef.current) {
-      return context.scrollElement.scrollTop
-    }
-
-    return resolveThreadScrollTarget(target, context)
-  }, [])
-}
-
 function useThreadSessionScrollId(sessionId: string | null): string | null {
   const surfaceId = useComposerSurfaceId()
 
@@ -600,9 +583,11 @@ function useThreadSessionScrollId(sessionId: string | null): string | null {
 }
 
 function useThreadJumpStarter({
+  hold,
   jumpRestoreRef,
   scrollToBottomUnlessSelecting
 }: {
+  hold: ReaderHold
   jumpRestoreRef: React.MutableRefObject<((animation: Animation) => unknown) | null>
   scrollToBottomUnlessSelecting: (...args: Parameters<ScrollToBottom>) => unknown
 }) {
@@ -620,6 +605,7 @@ function useThreadJumpStarter({
         smoothJumpRef.current = token
       }
 
+      hold.set(false)
       const result = jumpRestoreRef.current
         ? jumpRestoreRef.current(animation)
         : scrollToBottomUnlessSelecting({ animation })
@@ -642,7 +628,7 @@ function useThreadJumpStarter({
         }
       })
     },
-    [jumpRestoreRef, scrollToBottomUnlessSelecting]
+    [hold, jumpRestoreRef, scrollToBottomUnlessSelecting]
   )
 
   return { smoothJumpRef, startJump }
@@ -958,29 +944,10 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
   const { olderAvailable, expandWindow, expandNewerWindow, isHistorical, newerAvailable, returnToLatest } =
     useTranscriptWindow()
 
-  const targetScrollTop = useThreadScrollTarget(isHistorical)
-
-  // use-stick-to-bottom owns scrollTop (single writer): follow while locked,
-  // escape on user scroll-up, re-lock at bottom. Snap instantly, not spring — a
-  // spring can't tell live-token growth from a session-switch bulk relayout, and
-  // chasing the latter reads as the view scrolling to random spots before
-  // settling. Its refs hang off our own DOM so the sticky human bubbles survive.
-  const stick = useStickToBottom({ initial: 'instant', resize: 'instant', targetScrollTop })
-  const { contentRef, isAtBottom, scrollRef, scrollToBottom, stopScroll } = stick
-
-  // #115464: explicit snaps go through the same selection pin as the resize
-  // follow above — without this a snap still flips isAtBottom and kicks an
-  // animation while the user is selecting transcript text.
-  const scrollToBottomUnlessSelecting = useCallback(
-    (...args: Parameters<typeof scrollToBottom>) => {
-      if (hasTranscriptTextSelection(scrollRef.current)) {
-        return undefined
-      }
-
-      return scrollToBottom(...args)
-    },
-    [scrollRef, scrollToBottom]
+  const { hold, reading, stick, isAtBottom, scrollToBottomUnlessSelecting } = useReaderHold(
+    isHistorical, resolveThreadScrollTarget, hasTranscriptTextSelection
   )
+  const { contentRef, scrollRef, stopScroll } = stick
 
   const { paneBudget, paneHidden, paneVisible } = useTranscriptPaneBudget()
 
@@ -1023,7 +990,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
   const windowRequestRef = useRef<object | null>(null)
   const windowCommitRef = useRef<string | null>(null)
   const jumpRestoreRef = useRef<((animation: Animation) => unknown) | null>(null)
-  const { smoothJumpRef, startJump } = useThreadJumpStarter({ jumpRestoreRef, scrollToBottomUnlessSelecting })
+  const { smoothJumpRef, startJump } = useThreadJumpStarter({ hold, jumpRestoreRef, scrollToBottomUnlessSelecting })
   const requestToLatest = useThreadJumpToLatest({ isHistorical, returnToLatest, startJump, stopScroll })
   const isRunning = useAuiState(s => s.thread.isRunning)
   // Read by the resize-pin callback so a turn boundary doesn't rebuild its
@@ -1097,9 +1064,15 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
     budgetCut,
     groupKeys,
     groups: weightedGroups,
-    holding: isHistorical && !paneHidden,
+    holding: (reading || isHistorical) && !paneHidden,
     sessionKey
   })
+
+  useLayoutEffect(() => {
+    if (reading && !isHistorical && paneVisible) {
+      pinFirstMountedRow()
+    }
+  }, [reading, isHistorical, paneVisible, pinFirstMountedRow])
 
   // Memoized for IDENTITY, not to save the slice: `rows` below keys off this
   // array, and an inline slice handed it a fresh array every render — so the
@@ -1210,6 +1183,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
 
   useThreadResizePin({
     clearanceRef,
+    hold,
     isHistorical,
     isRunningRef,
     isSelecting: hasTranscriptTextSelection,
@@ -1335,6 +1309,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
 
     // The previous session's parting state must not leak into this one: from
     // here every scroll/RO event describes the restored session.
+    hold.set(target.kind === 'offset')
     liveScrollStateRef.current = target
     loadTargetRef.current = target
 
@@ -1345,6 +1320,9 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
     let ownScrollTop: number | null = null
 
     const applyTarget = (node: HTMLElement, metrics?: { clientHeight: number; scrollHeight: number }) => {
+      if (hold.active && target.kind === 'bottom') {
+        return
+      }
       const box = metrics ?? { clientHeight: node.clientHeight, scrollHeight: node.scrollHeight }
       const top = threadScrollTargetTop(target, box)
 
@@ -1479,7 +1457,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
       // yank a view the user had moved away from the bottom back down.
       if (!loadSettledRef.current || shouldReapplyFrozenThreadScrollOffset(target, true, previous, next)) {
         applyTarget(el)
-        liveScrollStateRef.current = threadScrollStateFromMetrics(el)
+        liveScrollStateRef.current = threadScrollStateFromMetrics(el, hold.active ? 1 : undefined)
       }
     })
 
@@ -1506,7 +1484,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
       // Input wins even at a clamped top, where no scroll event fires.
       stopScroll()
       loadSettledRef.current = true
-      liveScrollStateRef.current = threadScrollStateFromMetrics(el)
+      liveScrollStateRef.current = threadScrollStateFromMetrics(el, hold.active ? 1 : undefined)
       restoreFromBottomRef.current = el.scrollHeight - el.scrollTop
     }
 
@@ -1659,6 +1637,7 @@ const ThreadMessageListInner: FC<ThreadMessageListProps> = ({
   }, [
     contentRef,
     hasGroups,
+    hold,
     paneVisible,
     scrollRef,
     scrollStorageKey,

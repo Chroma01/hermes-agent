@@ -9,6 +9,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { $chatTextScale, CHAT_TEXT_SCALE_PRESETS, setChatTextScale } from '@/store/chat-text-scale'
+import { $edgeHoverReveal, setEdgeHoverReveal } from '@/store/edge-hover-reveal'
 import { recordIaAction } from '@/store/ia-metrics'
 import { $spentTipCount, $tipsEnabled, resetTips, setTipsEnabled } from '@/store/tips'
 import { $toursEnabled, setToursEnabled } from '@/store/tours'
@@ -46,6 +47,7 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
   // upstream's inline `themeName === defaultThemeName` would disable the artwork rows on this fork.
   const { defaultThemeName, setTheme, ownsArtwork } = useTheme()
   const chatTextScale = useStore($chatTextScale)
+  const edgeHoverReveal = useStore($edgeHoverReveal)
   const tipsEnabled = useStore($tipsEnabled)
   const toursEnabled = useStore($toursEnabled)
   const spentTips = useStore($spentTipCount)
@@ -115,6 +117,13 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
                 opening Advanced or finding Window & layout. */}
             <InterfaceModeSettings includeShellToggle={false} />
             <RedesignedInterfaceToggle />
+            <ToggleRow
+              checked={edgeHoverReveal}
+              description={t.settings.appearance.edgeHoverRevealDesc}
+              id={settingElementId(ids.edgeHoverReveal)}
+              label={t.settings.appearance.edgeHoverRevealTitle}
+              onChange={setEdgeHoverReveal}
+            />
             <ListRow
               action={
                 <SegmentedControl
