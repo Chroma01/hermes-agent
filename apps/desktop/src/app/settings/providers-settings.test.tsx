@@ -279,6 +279,9 @@ describe('ProvidersSettings', () => {
     )
 
     rerender(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="accounts" />)
+    // LAURI-PATCH(NO-NOUS-PROMO): this fork has no featured Nous promo row, so a signed-out nous
+    // sits behind the "Other providers" disclosure. Expand it before checking visibility.
+    fireEvent.click(await screen.findByRole('button', { name: /Other providers/i }))
     expect(await screen.findByText('Nous Portal')).toBeTruthy()
     expect(screen.queryByText('nous@example.com')).toBeNull()
   })
