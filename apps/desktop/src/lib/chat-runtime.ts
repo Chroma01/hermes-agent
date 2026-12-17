@@ -600,7 +600,11 @@ export function toRuntimeMessage(message: ChatMessage): ThreadMessage {
         // Structured failure layer for the error card (see lib/error-surface).
         ...(message.errorSurface ? { errorSurface: message.errorSurface } : {}),
         ...(message.errorResolved ? { errorResolved: true } : {}),
+        // A failure a later reply already got past: painted as a history line, not a card.
+        resolvedError: message.resolvedError,
         ...turnRowsMeta(message),
+        // A turn behind a hidden prompt: the response's work fold starts a new stretch here.
+        ...(message.afterHiddenPrompt ? { afterHiddenPrompt: true } : {}),
         ...reactionMeta
       }
     }
