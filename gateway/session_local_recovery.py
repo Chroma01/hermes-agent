@@ -515,6 +515,41 @@ def reopen_local_session(authority, ref):
         store.sessions.reopen(target)
 
 
+def carry_session_identity(store, handle, parent_session_id, child_session_id):
+    """LAURI-PATCH(SEGMENT-IDENTITY): move a named chat's identity onto its reset child.
+
+    A local split ends the named session and mints an anonymous one: the title generator names the
+    child from whatever is typed next — a continuation word, an acknowledgement — so a series the
+    user named reads as an unrelated chat, and its pin does not follow. Upstream carries the title
+    onto a child only on the compression path
+    (``conversation_compression._carry_session_state_to_child``), which this reset never reaches.
+    Best-effort by design: identity is a convenience, and a refused write must not fail a reset
+    that has already committed.
+    """
+    sessions = getattr(handle, "sessions", None) or getattr(store, "sessions", None)
+    if sessions is None:
+        return
+    with contextlib.suppress(Exception):
+        parent = sessions.get(parent_session_id)
+        if parent is None or not parent.title:
+            return
+        sessions.set_title(child_session_id, parent.title)
+        # ``set_title`` records the title as a user choice, so the recorded provenance has to be
+        # restated after it: an inherited name must not gain a manual title's immunity to the next
+        # auto-titler, nor lose the provenance that lets a later rename pass it on.
+        source = sessions.get_title_source(parent_session_id)
+        if source is not None:
+            sessions.set_title_source(child_session_id, source)
+        if not parent.pinned:
+            return
+        sessions.set_pinned(child_session_id, True)
+        # Pins walk a compression lineage and the reset child sits outside it, so the ancestor's
+        # pin is cleared only once the child's own pin is confirmed written.
+        child = sessions.get(child_session_id)
+        if child is not None and child.pinned:
+            sessions.set_pinned(parent_session_id, False)
+
+
 def reset_local_session(store, old_entry, session_id, now, display_name):
     entry = SessionEntry(old_entry.session_key, session_id, now, now,
         origin=old_entry.origin, platform=old_entry.platform, chat_type=old_entry.chat_type,
@@ -525,6 +560,7 @@ def reset_local_session(store, old_entry, session_id, now, display_name):
     epoch = (epochs.get(handle.scope.hermes_home_key, store._local_authority_epoch) if handle is not None
              else store._local_authority_epoch)
     handle.bindings.reset_target(epoch=epoch, parent_session_id=old_entry.session_id, entry=entry.to_dict())
+    carry_session_identity(store, handle, old_entry.session_id, session_id)
     with store._lock:
         current = store._entries.get(old_entry.session_key)
         # A route dropped or moved while the reset committed stays as that later change left it.
