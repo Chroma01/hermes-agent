@@ -1,6 +1,7 @@
 """Restore only private, profile-bound local policy into the existing authority."""
 import asyncio
 import contextlib
+import datetime
 import json
 import logging
 
@@ -518,6 +519,26 @@ def reopen_local_session(authority, ref):
         store.sessions.reopen(target)
 
 
+def _sealed_span_label(parent) -> str:
+    """LAURI-PATCH(SEGMENT-IDENTITY): the span a sealed segment covered, as the user labels it.
+
+    A segment's name cannot move while the parent row still answers to it (``sessions.title`` is
+    UNIQUE, ``idx_sessions_title_unique``), so the ancestor is re-labelled with the date range it
+    lived through — the convention the user applies by hand to every sealed ancestor
+    (``— 10.–16.12.``). Local time: the calendar the user reads.
+    """
+    a = datetime.datetime.fromtimestamp(parent.started_at)
+    end = parent.ended_at or parent.last_activity_at or parent.started_at
+    b = datetime.datetime.fromtimestamp(end)
+    if (a.year, a.month, a.day) == (b.year, b.month, b.day):
+        return f"{a.day}.{a.month}."
+    if (a.year, a.month) == (b.year, b.month):
+        return f"{a.day}.\u2013{b.day}.{a.month}."
+    if a.year == b.year:
+        return f"{a.day}.{a.month}.\u2013{b.day}.{b.month}."
+    return f"{a.day}.{a.month}.{a.year}.\u2013{b.day}.{b.month}.{b.year}."
+
+
 def carry_session_identity(store, handle, parent_session_id, child_session_id):
     """LAURI-PATCH(SEGMENT-IDENTITY): move a named chat's identity onto its reset child.
 
@@ -536,6 +557,11 @@ def carry_session_identity(store, handle, parent_session_id, child_session_id):
         parent = sessions.get(parent_session_id)
         if parent is None or not parent.title:
             return
+        # v2: the name is still held by the live parent row, so handing it straight to the child is
+        # a UNIQUE collision — the IntegrityError used to abort the whole carry (no title, no
+        # provenance, no pin ever moved). Release the name first, then the child takes it cleanly.
+        with contextlib.suppress(Exception):
+            sessions.set_title(parent_session_id, f"{parent.title} \u2014 {_sealed_span_label(parent)}")
         sessions.set_title(child_session_id, parent.title)
         # ``set_title`` records the title as a user choice, so the recorded provenance has to be
         # restated after it: an inherited name must not gain a manual title's immunity to the next
