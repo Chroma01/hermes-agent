@@ -81,6 +81,7 @@ import { PROVIDER_VIEWS, ProvidersSettings, type ProviderView } from './provider
 import { redesignSettingsLabels, settingsNavigationPresentation } from './redesign-navigation'
 import { redesignNavigationCopy } from './redesign-navigation-copy'
 import { SessionsSettings } from './sessions-settings'
+import { globalSettingsPage } from './settings-back'
 import { SettingsHome } from './settings-home'
 import { SettingsSubpageHeader } from './subpage-navigation'
 import { resolveSettingsSubpage, settingsSubpageIcon, settingsSubpages } from './subpages'
@@ -348,6 +349,16 @@ function ClassicCommandCenterTabRedirect({ simplified, view }: { simplified: boo
   return null
 }
 
+function useSettingsNavigation(simplified: boolean, search: string) {
+  const navigate = useNavigate()
+  const page = simplified ? globalSettingsPage(search) : null
+
+  return {
+    showsHome: page === 'home',
+    onBack: page === 'detail' ? () => void navigate(SETTINGS_ROUTE, { replace: true }) : page === 'home' ? null : undefined
+  }
+}
+
 export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statusItems }: SettingsPageProps) {
   const simplified = usePortalShell()
   const scopeProfile = useStore($settingsScopeProfile)
@@ -358,10 +369,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
   const { hash, pathname, search } = useLocation()
   useSettingsTypeToSearch()
 
-  // Every `?tab=<section>` URL keeps rendering its detail page untouched.
-  const requestedTab = new URLSearchParams(search).get('tab')
-  const showsHome = showsSettingsHome(simplified, requestedTab)
-  const detailPageBack = useDetailPageBack(showsHome)
+  const { showsHome, onBack } = useSettingsNavigation(simplified, search)
 
   const openAgentSettings = () => {
     const query = new URLSearchParams({ agentProfile: scopeProfile, panel: 'settings' })
@@ -785,15 +793,10 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
 
   return (
     <OverlayView
-      // The redesign trades classic's corner close for a Back arrow at the top-start corner: on the
-      // Settings home it returns to the page Settings was opened from (HADESK-717), as Escape does;
-      // on a detail page it steps back to the Settings home, like the page's Settings crumb
-      // (HADESK-998).
-      back={simplified}
       closeLabel={t.settings.closeSettings}
       edgeBadge={simplified ? undefined : <SettingsSearchPill />}
       hideClose={simplified}
-      onBack={detailPageBack}
+      onBack={onBack}
       onClose={onClose}
     >
       <OverlaySplitLayout>
