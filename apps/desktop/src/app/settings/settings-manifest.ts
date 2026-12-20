@@ -123,12 +123,7 @@ export const SETTINGS_MANIFEST = {
       'introSplash',
       'welcome'
     ),
-    modelPricing: redesignedAppearanceSetting(
-      'general',
-      ['price', 'cost', 'tokens', 'model picker', 'cache'],
-      'modelPricing',
-      'pricing'
-    ),
+    // LAURI-PATCH(NO-PRICING): modelPricing dropped from the manifest — the row is stripped in this fork.
     resumeLastSession: appearanceSetting(
       'general',
       ['resume', 'reopen', 'launch', 'startup', 'last chat', 'session'],

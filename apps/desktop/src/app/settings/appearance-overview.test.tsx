@@ -132,7 +132,7 @@ describe('Appearance overview flattened settings', () => {
       ids.sessionDensity,
       ids.readingWidth,
       ids.hideThreadTimeline,
-      ids.modelPricing,
+      // LAURI-PATCH(NO-PRICING): ids.modelPricing row is stripped in this fork.
       ids.introSplash,
       ids.terminalFont,
       ids.backdrop,

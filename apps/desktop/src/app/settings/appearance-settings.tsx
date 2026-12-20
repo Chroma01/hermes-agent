@@ -29,7 +29,7 @@ import { themeModePick } from '@/store/ia-metrics-contract'
 import { $modeShadowed } from '@/store/interface-mode'
 import { $introSplash, setIntroSplash } from '@/store/intro-splash'
 import { $fileBrowserOpen, setFileBrowserOpen } from '@/store/layout'
-import { $showModelPricing, setShowModelPricing } from '@/store/model-pricing'
+// LAURI-PATCH(NO-PRICING): model-pricing store import dropped with the row.
 import { notifyError } from '@/store/notifications'
 import { $portalDensity, PORTAL_DENSITIES, setPortalDensity } from '@/store/portal-density'
 import { $portalReadingWidth, PORTAL_READING_WIDTHS, setPortalReadingWidth } from '@/store/portal-reading-width'
@@ -1198,21 +1198,8 @@ function WelcomeScreenRow({ copy }: RowProps) {
   )
 }
 
-function ModelPricingRow({ copy }: RowProps) {
-  const { t } = useI18n()
-  const a = t.settings.appearance
-  const showModelPricing = useStore($showModelPricing)
-
-  return (
-    <ToggleRow
-      checked={showModelPricing}
-      description={copy?.[1] ?? a.modelPricingDesc}
-      id={settingElementId(ids.modelPricing)}
-      label={copy?.[0] ?? a.modelPricingTitle}
-      onChange={setShowModelPricing}
-    />
-  )
-}
+// LAURI-PATCH(NO-PRICING): ModelPricingRow deleted in this fork — the row, its manifest entry
+// and its setting id are all stripped, so the component would reference a missing id.
 
 function FileBrowserRow() {
   const { t } = useI18n()

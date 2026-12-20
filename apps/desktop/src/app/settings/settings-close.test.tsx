@@ -63,13 +63,15 @@ it('steps from a deep link to the Settings home on Escape, but no further', () =
   expect(close).not.toHaveBeenCalled()
 })
 
-it('shows Back only inside Account & Plan and replaces the detail page with the Settings home', () => {
+// LAURI-PATCH(BILLING-REMOVAL): this fork has no "Account & Plan" rail item (billing section
+// stripped), so the upstream variant clicked it away. Same Back semantics proven through the
+// about detail page (the harness's quiet entry) instead.
+it('shows Back on a detail page and replaces the detail page with the Settings home', () => {
   $shellChoice.set(true)
   document.documentElement.dataset.hermesDesktopHost = 'browser'
   const close = vi.fn()
-  renderSettings(close, '/settings')
+  renderSettings(close)
 
-  fireEvent.click(screen.getByRole('button', { name: /^Account & Plan/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
   expect(screen.getByTestId('location').textContent).toBe('/settings')
   expect(screen.getByTestId('location').dataset.navigation).toBe('REPLACE')
