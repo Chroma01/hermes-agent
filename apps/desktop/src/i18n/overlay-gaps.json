@@ -173,10 +173,8 @@
   "assistant.thread.responseContinuing": ["ar","ja","ru","zh","zh-hant"],
   "assistant.thread.responseStopped": ["ar","ja","ru","zh","zh-hant"],
   "assistant.thread.scrollToBottom": ["ja","zh-hant"],
-<<<<<<< HEAD
   "assistant.thread.segmentContinuesFrom": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "assistant.thread.segmentContinuesIn": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
-=======
   "assistant.thread.work.authorized": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "assistant.thread.work.checkedConnections": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "assistant.thread.work.checking": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
@@ -195,7 +193,6 @@
   "assistant.thread.work.skipped": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "assistant.thread.work.tasksComplete": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "assistant.thread.work.tasksFinished": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
->>>>>>> origin/main
   "assistant.tool.actions.failedToOpen": ["ar"],
   "billingBlock.addCredits": ["ar"],
   "billingBlock.dismiss": ["ar"],
