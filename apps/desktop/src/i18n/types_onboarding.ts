@@ -55,6 +55,8 @@ export interface OnboardingTranslations {
   reopenVerification: string
   copy: string
   defaultModel: string
+  defaultReadyDesc: string
+  defaultUnchangedDesc: string
   freeTier: string
   pro: string
   free: string

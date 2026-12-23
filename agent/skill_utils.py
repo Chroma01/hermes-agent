@@ -56,6 +56,14 @@ def is_skill_support_path(path, *, root: Optional[Path] = None) -> bool:
     )
 
 
+def can_read_skills() -> bool:
+    """Only read local profile skills outside safe workers and host-restricted scopes."""
+    from agent.safe_worker_policy import safe_worker_enabled
+    from tools.context import host_feature_enabled
+
+    return not safe_worker_enabled() and host_feature_enabled("skills")
+
+
 _yaml_load_fn = None
 
 
@@ -68,12 +76,29 @@ def yaml_load(content: str):
     return _yaml_load_fn(content)
 
 
+def _frontmatter_end(content: str) -> Optional[re.Match]:
+    """Closing fence of BOM-free *content* (offsets relative to ``content[3:]``), or None."""
+    return re.search(r"\n---\s*\n", content[3:]) if content.startswith("---") else None
+
+
+def may_declare_name(content: str, name: str) -> bool:
+    """False only when the frontmatter provably cannot parse to ``name: <name>``, so a lookup over a
+    whole library parses YAML for plausible matches alone. A string scalar holds its value verbatim
+    unless it uses escapes (``\\``, ``''``) or folds lines, which needs whitespace in the value."""
+    content = content.removeprefix("\ufeff")
+    end_match = _frontmatter_end(content)
+    if not end_match:
+        return False
+    header = content[3 : end_match.start() + 3]
+    return name in header or "\\" in header or "''" in header or not name or any(c.isspace() for c in name)
+
+
 def parse_frontmatter(content: str) -> tuple[dict[str, Any], str]:
     """Parse YAML frontmatter from markdown; returns (frontmatter_dict, body).
     Malformed YAML falls back to key:value line splitting. A leading UTF-8 BOM
     (Windows editors) is stripped first or it would defeat the ``---`` fence check."""
     content = content.removeprefix("\ufeff")
-    end_match = re.search(r"\n---\s*\n", content[3:]) if content.startswith("---") else None
+    end_match = _frontmatter_end(content)
     if not end_match:
         return {}, content
     yaml_content = content[3 : end_match.start() + 3]
@@ -164,14 +189,22 @@ def _detect_environment(env: str) -> bool:
     return result
 
 
-def skill_matches_environment(frontmatter: dict[str, Any]) -> bool:
+def skill_matches_environment(frontmatter: dict[str, Any], answers: Optional[dict[str, bool]] = None) -> bool:
     """True when ANY declared ``environments:`` tag is active (absent = all;
-    unknown tags fail open). Offer-time filter only."""
+    unknown tags fail open). Offer-time filter only. A caller filtering many skills passes one
+    *answers* dict (normalized tag -> verdict): each detector then runs at most once for all of them."""
     environments = frontmatter.get("environments")
     if not environments:
         return True
     tags = [str(env).lower().strip() for env in (environments if isinstance(environments, list) else [environments])]
-    return any(_detect_environment(tag) for tag in tags if tag)
+    if answers is None:
+        answers = {}
+    for tag in filter(None, tags):
+        if tag not in answers:
+            answers[tag] = _detect_environment(tag)
+        if answers[tag]:
+            return True
+    return False
 
 
 def skill_matches_apps(frontmatter: dict[str, Any]) -> bool:
@@ -874,19 +907,53 @@ def _is_dir_redirect(path: str) -> bool:
     return is_junction is not None and is_junction(path)
 
 
-def iter_skill_index_files(skills_dir: Path, filename: str):
+def _bounded_skill_walk(root: str, budget: int, stopping):
+    """Top-down walk with the same in-place pruning as os.walk, but interruptible within a directory."""
+    pending = [root]
+    while pending and budget > 0:
+        current = pending.pop()
+        dirs, files = [], []
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    if stopping is not None and stopping():
+                        return
+                    budget -= 1
+                    (dirs if entry.is_dir(follow_symlinks=False) else files).append(entry.name)
+                    if not budget:
+                        return  # Never classify a partially scanned skill root.
+        except OSError:
+            continue
+        yield current, dirs, files
+        pending.extend(os.path.join(current, name) for name in reversed(dirs))
+
+
+def iter_skill_index_files(skills_dir: Path, filename: str, *, limit: int | None = None,
+                           stopping: Callable[[], bool] | None = None):
     """Walk skills_dir yielding sorted paths matching *filename*; prunes
     EXCLUDED_SKILL_DIRS, support dirs of skill roots, and symlink/junction loops."""
+    # Budget child directories too: a sparse tree may never hit the file limit.
+    remaining = None if limit is None else 4 * limit
     matches: list[str] = []
     # Logical dir path -> real ancestor targets collected across symlink jumps along the active
     # DFS branch. Prunes self-loops, upward links, and mutual cycles without hiding sibling links.
     ancestors: dict[str, tuple[str, ...]] = {}
-    for root, dirs, files in os.walk(str(skills_dir), followlinks=True):
+    walk = (os.walk(str(skills_dir), followlinks=True) if limit is None
+            else _bounded_skill_walk(str(skills_dir), 32 * limit, stopping))
+    for root, dirs, files in walk:
+        if stopping is not None and stopping():
+            return
         chain = ancestors.pop(root, ())
         has_skill_md = "SKILL.md" in files
         kept: list[str] = []
         real_root: Optional[str] = None
         for d in dirs:
+            if remaining is not None:
+                if not remaining:
+                    break
+                remaining -= 1
+                if stopping is not None and stopping():
+                    return
             if d in EXCLUDED_SKILL_DIRS or (has_skill_md and d in SKILL_SUPPORT_DIRS):
                 continue
             child = os.path.join(root, d)
@@ -904,6 +971,8 @@ def iter_skill_index_files(skills_dir: Path, filename: str):
         dirs[:] = kept
         if filename in files:
             matches.append(os.path.join(root, filename))
+            if limit is not None and len(matches) >= limit:
+                break  # Only speculative callers may accept a partial index.
     yield from map(Path, sorted(matches))
 
 
