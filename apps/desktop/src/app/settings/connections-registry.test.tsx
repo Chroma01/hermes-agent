@@ -336,17 +336,17 @@ describe('ConnectionsRegistrySection', () => {
     expect(save.mock.calls[0][0]).toMatchObject({ agentExec: false, id: 'rtx' })
   })
 
-  it('offers the Portal picker instead of Local or a dashboard URL when adding a Cloud agent on Light', async () => {
+  // LAURI-PATCH(NO-CLOUD): upstream wrote this test against the Cloud kind, which this fork
+  // never offers in the add list (see availableKinds). Adapted to assert the fork's Light-mode
+  // kind set: no Local, no Cloud — only Remote/SSH remain. Keep adapted on rebase.
+  it('offers no Local and no Cloud when adding a connection on Light', async () => {
     list.mockResolvedValue({ ...registry, primary: 'homelab', connections: [registry.connections[1]] })
     const cloud = { status: async () => ({ signedIn: true }), discover: async () => ({ agents: [] }) }
     Object.assign(window.hermesDesktop!, { remoteOnlyBackend: true, cloud })
     render(<ConnectionsRegistrySection />)
     fireEvent.click(await screen.findByText('Add connection'))
     expect(screen.queryByRole('button', { name: 'Local' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes Cloud' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Nous Portal' }))
-    expect(await screen.findByText('No cloud machines yet')).toBeTruthy()
-    expect(screen.queryByPlaceholderText('http://homelab.lan:9119')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Hermes Cloud' })).toBeNull()
     expect(save).not.toHaveBeenCalled()
   })
 
