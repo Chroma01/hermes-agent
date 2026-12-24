@@ -581,6 +581,7 @@ class SkillToggle(BaseModel):
     name: str
     enabled: bool
     profile: Optional[str] = None
+    path: Optional[str] = None
 
 class SkillDelete(BaseModel):
     name: str
@@ -590,6 +591,7 @@ class SkillLock(BaseModel):
     name: str
     locked: bool
     profile: Optional[str] = None
+    path: Optional[str] = None
 
 class SkillCreate(BaseModel):
     name: str
@@ -601,6 +603,7 @@ class SkillContentUpdate(BaseModel):
     name: str
     content: str
     profile: Optional[str] = None
+    path: Optional[str] = None
 
 class ToolsetToggle(BaseModel):
     enabled: bool

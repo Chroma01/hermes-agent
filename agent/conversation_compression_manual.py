@@ -42,8 +42,8 @@ class CompressResult:
     summary: Optional[dict[str, Any]] = None  # ``summarize_manual_compression`` payload when compressed
 
     @property
-    def removed(self) -> int:
-        return len(self.before_messages) - len(self.after_messages)
+    def removed(self) -> int:  # an uncommitted attempt may hand back a longer adopted history: it removed nothing
+        return len(self.before_messages) - len(self.after_messages) if self.committed else 0
 
     @property
     def committed(self) -> bool:
@@ -110,11 +110,11 @@ def compress_now(
 
     before = list(history)
     before_tokens = estimate_request_tokens(agent, before)
-    head, tail = before, []
+    head, tail = list(before), []  # an engine may edit its input list; the report compares against ``before``
     if request.partial:
         head, tail = split_history_for_partial_compress(before, request.keep_last)
         if not tail:  # degenerate split: nothing to keep verbatim → full compression
-            head = before
+            head = list(before)
     if request.preview:
         report = summarize_compress_preview(before, request.partial, request.keep_last, request.focus_topic, before_tokens)
         return CompressResult("preview", before, before, before_tokens, before_tokens, request, lines=report["lines"])
@@ -141,6 +141,7 @@ def compress_now(
                     absorbed.append(dropped)
                 row["_absorbed_row_ids"] = absorbed
         tail_rows.append(row)
+    agent._last_compression_outcome = None  # set by an attempt that reaches its summary phase
     try:
         compressed, _ = agent._compress_context(
             head, system_message, approx_tokens=before_tokens, focus_topic=request.focus_topic, force=trigger is None,
@@ -179,7 +180,8 @@ def compress_now(
     summary = getattr(agent, "compression_summary", None)
     if not isinstance(summary, dict):
         summary = summarize_manual_compression(before, compressed, before_tokens, after_tokens,
-                                               compression_state=compressor)
+                                               compression_state=compressor,
+                                               outcome=agent._last_compression_outcome)
     return CompressResult("compressed", before, list(compressed), before_tokens, after_tokens, request, summary=summary)
 
 

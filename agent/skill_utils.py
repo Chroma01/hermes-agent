@@ -16,6 +16,13 @@ from hermes_constants import (
     get_skills_dir,
     get_subprocess_home,
 )
+# Stale-module bridge: a pre-handoff updater re-imports this file with the old root ``utils``
+# still cached, and ``utils.files`` cannot load from it. See hermes_cli.stale_modules.
+from hermes_cli.stale_modules import drop_stale_root_modules
+
+drop_stale_root_modules()
+
+from utils.files import content_digest
 
 logger = logging.getLogger(__name__)
 
@@ -630,15 +637,59 @@ _PROJECT_SCAN_SOURCE = "project-local"
 _PROJECT_QUARANTINE_CACHE: dict[str, bool] = {}  # skill_dir -> quarantined
 
 
+def frontmatter_list(frontmatter: dict, key: str) -> list:
+    raw = frontmatter.get(key)
+    return raw if isinstance(raw, list) else [raw] if raw else []
+
+
+def frontmatter_str_list(frontmatter: dict, key: str) -> list[str]:
+    return [str(a).strip() for a in frontmatter_list(frontmatter, key) if str(a).strip()]
+
+
+def read_skill_text(skill_file: Path, read: Optional[dict]) -> str:
+    """``read_text(encoding="utf-8-sig")``, recording the manifest digest of the bytes read in *read*."""
+    try:
+        data = skill_file.read_bytes()
+    except OSError as e:
+        if read is not None:
+            read[str(skill_file)] = f"<{type(e).__name__}>"  # what _file_digest records for the same failure
+        raise
+    if read is not None:
+        read[str(skill_file)] = content_digest(data)
+    return data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _project_quarantine_key(skill_dir: Path) -> str:
+    try:
+        return str(skill_dir.resolve())
+    except OSError:
+        return str(skill_dir)
+
+
+def scan_matches_manifest(root: Path, manifest: dict, read: dict, tier: Optional[int] = None) -> bool:
+    """True when the scan read exactly the SKILL.md bytes *manifest* lists for *root*. Rows cached under a
+    manifest must come from those bytes: a directory moved out (or in) after the manifest and restored
+    after the scan leaves the same manifest over rows that do not match it. Paths compare as listed, not
+    resolved: each link to a skill is its own index row."""
+    want = {str(root / rel): version[-1] for rel, version in manifest.items() if os.path.basename(rel) == "SKILL.md"}
+    unread = want.keys() - read.keys()
+    if tier == TIER_PROJECT:  # quarantined project skills are listed but deliberately never read
+        unread = {p for p in unread if not known_project_skill_quarantine(p)}
+    return not unread and all(want.get(p) == d for p, d in read.items())
+
+
+def known_project_skill_quarantine(skill_md) -> Optional[bool]:
+    """The verdict :func:`is_quarantined_project_skill` already reached for *skill_md*, or ``None``.
+    Never scans: a caller checking what an earlier walk skipped must not quarantine a missing dir."""
+    return _PROJECT_QUARANTINE_CACHE.get(_project_quarantine_key(Path(skill_md).parent))
+
+
 def is_quarantined_project_skill(skill_md) -> bool:
     """True when a project skill's scan verdict is ``dangerous``. Fail-closed: a
     scanner crash or missing scanner quarantines the skill. Scans
     unconditionally — non-project callers should not call this."""
     skill_dir = Path(skill_md).parent
-    try:
-        key = str(skill_dir.resolve())
-    except OSError:
-        key = str(skill_dir)
+    key = _project_quarantine_key(skill_dir)
     if key in _PROJECT_QUARANTINE_CACHE:
         return _PROJECT_QUARANTINE_CACHE[key]
     try:
@@ -928,9 +979,9 @@ def _bounded_skill_walk(root: str, budget: int, stopping):
         pending.extend(os.path.join(current, name) for name in reversed(dirs))
 
 
-def iter_skill_index_files(skills_dir: Path, filename: str, *, limit: int | None = None,
+def iter_skill_index_files(skills_dir: Path, *filenames: str, limit: int | None = None,
                            stopping: Callable[[], bool] | None = None):
-    """Walk skills_dir yielding sorted paths matching *filename*; prunes
+    """Walk skills_dir yielding sorted paths matching any of *filenames*; prunes
     EXCLUDED_SKILL_DIRS, support dirs of skill roots, and symlink/junction loops."""
     # Budget child directories too: a sparse tree may never hit the file limit.
     remaining = None if limit is None else 4 * limit
@@ -969,10 +1020,9 @@ def iter_skill_index_files(skills_dir: Path, filename: str, *, limit: int | None
                 ancestors[child] = chain
             kept.append(d)
         dirs[:] = kept
-        if filename in files:
-            matches.append(os.path.join(root, filename))
-            if limit is not None and len(matches) >= limit:
-                break  # Only speculative callers may accept a partial index.
+        matches += [os.path.join(root, name) for name in filenames if name in files]
+        if limit is not None and len(matches) >= limit:
+            break  # Only speculative callers may accept a partial index.
     yield from map(Path, sorted(matches))
 
 
