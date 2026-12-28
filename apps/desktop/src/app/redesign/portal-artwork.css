@@ -65,19 +65,19 @@
      custom property on :root, which forced a full-document style recalc in every theme and
      artwork whenever the sidebar toggled (data-sessions-docked) or an overlay opened
      (data-route-covered). */
-  :root[data-shell='portal']:not(.dark):not([data-custom-skin])[data-artwork-light='ascend'][data-sessions-docked]:not(
+  :root[data-shell='portal']:not(.dark)[data-artwork-light='ascend'][data-sessions-docked]:not(
       [data-route-covered]
     )
     [data-tree-group]:not([data-pane-host], [data-composer-owner]):is([data-zone-page], :has([data-chat-landing='true'])),
-  :root[data-shell='portal']:not(.dark):not([data-custom-skin])[data-artwork-light='ascend'][data-sessions-docked]:not(
+  :root[data-shell='portal']:not(.dark)[data-artwork-light='ascend'][data-sessions-docked]:not(
       [data-route-covered]
     )
     [data-chat-surface][data-chat-landing='true'],
-  :root[data-shell='portal']:not(.dark):not([data-custom-skin])[data-artwork-light='ascend'][data-sessions-docked]:not(
+  :root[data-shell='portal']:not(.dark)[data-artwork-light='ascend'][data-sessions-docked]:not(
       [data-route-covered]
     )
     [data-overlay-surface][data-page-surface],
-  :root[data-shell='portal']:not(.dark):not([data-custom-skin])[data-artwork-light='ascend'][data-sessions-docked]:not(
+  :root[data-shell='portal']:not(.dark)[data-artwork-light='ascend'][data-sessions-docked]:not(
       [data-route-covered]
     )
     :is(.discovery-splash-layer, .light-setup) {

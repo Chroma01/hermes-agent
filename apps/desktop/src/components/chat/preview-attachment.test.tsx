@@ -80,8 +80,8 @@ describe('PreviewAttachment local target classification (#101683)', () => {
 
     render(<PreviewAttachment target="file:///C:/Users/E/reports/historical" />)
 
-    const open = await screen.findByRole('button', { name: 'Open containing folder' })
-    expect(await buttons()).toEqual(['Open containing folder'])
+    const open = await screen.findByRole('button', { name: 'Show in Explorer' })
+    expect(await buttons()).toEqual(['Show in Explorer'])
 
     await act(async () => {
       fireEvent.click(open)
@@ -97,11 +97,11 @@ describe('PreviewAttachment local target classification (#101683)', () => {
 
     render(<PreviewAttachment target="/work/report.md" />)
 
-    await screen.findByRole('button', { name: 'Open containing folder' })
-    expect(await buttons()).toEqual(['Open containing folder', 'Open preview'])
+    await screen.findByRole('button', { name: 'Show in Explorer' })
+    expect(await buttons()).toEqual(['Show in Explorer', 'Open preview'])
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Open containing folder' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Show in Explorer' }))
     })
 
     expect(revealPath).toHaveBeenCalledWith('/work/report.md')
@@ -141,9 +141,9 @@ describe('PreviewAttachment local target classification (#101683)', () => {
       </SessionViewProvider>
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Open containing folder' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Show in Explorer' }))
     // Its gateway has no such file: neither Download nor the gateway-backed preview is offered.
-    expect(await buttons()).toEqual(['Open containing folder', 'Open'])
+    expect(await buttons()).toEqual(['Show in Explorer', 'Open'])
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Open' })))
 
     expect(revealPath).toHaveBeenCalledWith('/home/me/report.md')

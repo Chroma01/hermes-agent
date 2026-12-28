@@ -279,7 +279,7 @@ export function PreviewAttachment({ target }: { target: string }) {
           type="button"
         >
           <FolderOpen className="size-3" />
-          {t.fileMenu.revealFileManager}
+          {revealLabel}
         </button>
       </div>
     )
