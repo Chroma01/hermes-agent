@@ -189,7 +189,7 @@ export function useHostedConnectors(
     available: list.data?.available,
     errored: listError !== null,
     pending: list.isPending,
-    reason: listError?.reason ?? null
+    reason: (listError ? listError.reason : list.data?.reason) ?? null
   })
 
   const blanked = phase === 'signedOut' || phase === 'unavailable'
