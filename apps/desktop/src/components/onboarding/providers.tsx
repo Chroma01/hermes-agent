@@ -107,7 +107,6 @@ export function FeaturedProviderRow({
               e.stopPropagation()
               onDismiss?.()
             }}
-            title={t.onboarding.dismissFeatured}
             type="button"
           >
             <X className="size-3.5" />

@@ -122,7 +122,9 @@ describe('remembering the last Settings page (HADESK-1366)', () => {
 
   it('never restores a redesign-only page after switching to the classic shell', () => {
     $shellChoice.set(true)
-    rememberSettingsPage('?tab=usage')
+    // Fork: 'usage' is stripped from this fork's view list, so sample with the other
+    // redesign-only page instead ('system' lives in the redesign, not in classic).
+    rememberSettingsPage('?tab=system')
     expect(rememberedSettingsPage()).not.toBeNull()
 
     $shellChoice.set(false)
