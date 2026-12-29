@@ -594,6 +594,8 @@ export const deOverrides = {
       scheduleTitleNamed: session => `Hermes möchte einen Job planen — ${session}`,
       scheduleEditTitle: 'Hermes möchte einen geplanten Job ändern',
       scheduleEditTitleNamed: session => `Hermes möchte einen geplanten Job ändern — ${session}`,
+      spendTitle: 'Hermes möchte ein kostenpflichtiges Video starten',
+      spendTitleNamed: session => `Hermes möchte ein kostenpflichtiges Video starten — ${session}`,
       allowAction: 'Erlauben',
       denyAction: 'Ablehnen',
       inputTitle: 'Eingabe erforderlich',
@@ -1875,6 +1877,7 @@ export const deOverrides = {
       updateAllConfirmDesc:
         'Hermes wird auf jedem dieser Systeme aktualisiert und neu gestartet. Laufende Turns stoppen, bis es wieder da ist.',
       updateSkippedCloud: 'Wird von Hermes Cloud verwaltet',
+      updateSkippedRunningWork: 'Noch nicht aktualisiert: Hier läuft noch Arbeit',
       updateSkippedTargetChanged: 'Nicht aktualisiert: Die Verbindung zeigt jetzt auf eine andere Adresse als die bestätigte',
       updateUpToDate: 'Aktuell',
       updateAvailableShort: 'Update verfügbar',
@@ -2446,6 +2449,7 @@ export const deOverrides = {
     },
     providers: {
       connectAccount: 'Ein Konto verbinden',
+      signInCheckFailed: 'Diese Anmeldung konnte nicht geprüft werden',
       haveApiKey: 'Haben Sie stattdessen einen API-Key?',
       intro:
         'Melden Sie sich mit einem Abo an – kein API-Key zum Kopieren. Hermes übernimmt die Browser-Anmeldung für Sie, direkt hier in der App.',
@@ -2967,6 +2971,9 @@ export const deOverrides = {
     steerQueued: 'Für den nächsten Checkpoint eingereiht',
     stopRequested: 'Stopp angefordert',
     requestRejected: 'Der Subagent hat die Anfrage nicht angenommen',
+    requestUnconfirmed: 'Zustellung unbestätigt. Prüfe den Fortschritt des Subagenten, bevor du die Anfrage erneut sendest.',
+    steerUnavailable: 'Hermes kann auf dem Rechner dieses Chats keine Subagenten steuern. Aktualisiere es dort, wo dieser Chat läuft.',
+    stopUnavailable: 'Hermes kann auf dem Rechner dieses Chats keinen einzelnen Subagenten stoppen. Aktualisiere es dort, wo dieser Chat läuft, oder stoppe den ganzen Durchlauf.',
     delegation: index => `Delegation ${index}`,
     workers: count => `${count} Worker`,
     workersActive: count => `${count} aktiv`,
@@ -3112,7 +3119,7 @@ export const deOverrides = {
       },
       usage: {
         title: 'Nutzungs-Bereich',
-        detail: 'Token-, Kosten- und Skill-Aktivität'
+        detail: 'Token- und Skill-Aktivität'
       }
     },
     providerNavigate: 'Navigieren',
@@ -3149,8 +3156,6 @@ export const deOverrides = {
     statSessions: 'Sessions',
     statApiCalls: 'API-Aufrufe',
     statTokens: 'Token ein/aus',
-    statCost: 'Gesch. Kosten',
-    actualCost: cost => `tatsächlich ${cost}`,
     loadingUsage: 'Nutzung wird geladen...',
     noUsage: period => `In den letzten ${period} Tagen keine Nutzung.`,
     retry: 'Erneut versuchen',
@@ -3989,7 +3994,6 @@ export const deOverrides = {
       updated: 'Aktualisiert',
       created: 'Erstellt',
       tokens: 'Tokens',
-      cost: 'Kosten',
       manual: 'Manuell',
       preview: 'Vorschau',
       pr: 'PR',
@@ -4071,6 +4075,8 @@ export const deOverrides = {
     row: {
       pin: 'Anpinnen',
       unpin: 'Lösen',
+      pinFailed: 'Session konnte nicht angepinnt werden',
+      unpinFailed: 'Session konnte nicht gelöst werden',
       markUnread: 'Als ungelesen markieren',
       markRead: 'Als gelesen markieren',
       unreadFailed: 'Ungelesen-Status konnte nicht aktualisiert werden',
@@ -4443,6 +4449,7 @@ export const deOverrides = {
     }
   },
   statusStack: {
+    rosterDelayed: seconds => `Subagenten-Updates verzögert · ${seconds} s`,
     hideStack: 'Statusstapel ausblenden',
     showStack: 'Statusstapel anzeigen',
     agents: 'Agents',
@@ -4582,8 +4589,14 @@ export const deOverrides = {
       revertAll: 'Alles zurücksetzen',
       revertConfirm:
         'Änderungen an dieser Datei verwerfen und sie in den committeten Zustand zurücksetzen? Das kann nicht rückgängig gemacht werden.',
+      revertFolderConfirm:
+        'Dieser ganze Ordner ist neu. Mit seinem gesamten Inhalt löschen? Das kann nicht rückgängig gemacht werden.',
       revertAllConfirm:
         'Alle Änderungen verwerfen und alle Dateien in den committeten Zustand zurücksetzen? Das kann nicht rückgängig gemacht werden.',
+      revertAllCount: (count: number, newFolders: number) =>
+        `Verworfene Änderungen: ${count}${newFolders > 0 ? `, darunter neue Ordner samt Inhalt: ${newFolders}` : ''}.`,
+      listTruncated: (shown: number, total: number) =>
+        `${shown} von ${total} Änderungen werden angezeigt. „Alles stagen“, „Alles zurücksetzen“ und „Commit“ erfassen auch die übrigen.`,
       staged: 'Gestaged',
       noChanges: 'Keine Änderungen',
       notRepo: 'Kein git-Repository',
@@ -5444,7 +5457,6 @@ export const deOverrides = {
       processingPrompt: 'Verarbeite Prompt',
       waitingForModel: model => `Warte auf ${model}`,
       waitingForResponse: 'Warte auf Antwort',
-      waitingFirstToken: model => `Warte auf ${model} · erstes Token`,
       waitingSlowModel: model => `Warte auf ${model} · dauert länger als üblich`,
       waitingSlowResponse: 'Dauert länger als üblich',
       stillThinking: 'Denkt weiter nach',
@@ -5671,6 +5683,11 @@ export const deOverrides = {
       errorRetryScheduledCancel: 'Abbrechen',
       errorStartNewSession: 'Neue Session starten',
       errorSwitchProvider: 'Anbieter wechseln',
+      errorProviderMissing: {
+        title: 'Noch kein KI-Anbieter verbunden',
+        body: 'Verbinden Sie einen Anbieter und senden Sie Ihre Nachricht dann erneut.',
+        action: 'Anbieter verbinden'
+      },
       errorConnectProvider: 'Anderen Anbieter verwenden',
       errorChooseModel: 'Modell wählen',
       errorCompressConversation: 'Gespräch komprimieren',
@@ -5838,6 +5855,40 @@ export const deOverrides = {
       loadingFullOutput: 'Wird geladen…',
       loadFullOutputFailed: 'Vollständige Ausgabe konnte nicht geladen werden',
       retryLoadFullOutput: 'Erneut versuchen',
+      inputLabel: 'Eingabe',
+      outputLabel: 'Ausgabe',
+      noOutput: 'Keine Ausgabe.',
+      copyInput: 'Eingabe kopieren',
+      inputTruncated: (shown, total) =>
+        `… (${shown} von ${total} Zeichen angezeigt — „Eingabe kopieren“ für vollständigen Wert)`,
+      usingIntegration: service => `Verwendet ${service}`,
+      usedIntegration: service => `${service} verwendet`,
+      usedIntegrationsTwo: (first, second) => `${first} und ${second} verwendet`,
+      usedIntegrationsMore: (first, second, extra) => `${first}, ${second} und ${extra} weitere verwendet`,
+      nativeTitles: {
+        delegate_task: { done: 'Aufgabe delegiert', pending: 'Delegiert eine Aufgabe' },
+        desktop_project: { done: 'Arbeitsbereich aktualisiert', pending: 'Aktualisiert Arbeitsbereich' },
+        kanban_attach: { done: 'Datei an Aufgabe angehängt', pending: 'Hängt Datei an Aufgabe an' },
+        kanban_attach_url: { done: 'Link an Aufgabe angehängt', pending: 'Hängt Link an Aufgabe an' },
+        kanban_attachments: { done: 'Aufgabenanhänge geprüft', pending: 'Prüft Aufgabenanhänge' },
+        kanban_block: { done: 'Aufgabe blockiert', pending: 'Blockiert eine Aufgabe' },
+        kanban_comment: { done: 'Aufgabe kommentiert', pending: 'Kommentiert eine Aufgabe' },
+        kanban_complete: { done: 'Aufgabe abgeschlossen', pending: 'Schließt eine Aufgabe ab' },
+        kanban_create: { done: 'Aufgabe erstellt', pending: 'Erstellt eine Aufgabe' },
+        kanban_heartbeat: { done: 'Aufgabenfortschritt aktualisiert', pending: 'Aktualisiert Aufgabenfortschritt' },
+        kanban_link: { done: 'Aufgaben verknüpft', pending: 'Verknüpft Aufgaben' },
+        kanban_list: { done: 'Aufgaben geprüft', pending: 'Prüft Aufgaben' },
+        kanban_request_changes: { done: 'Änderungen angefordert', pending: 'Fordert Änderungen an' },
+        kanban_request_review: { done: 'Prüfung angefordert', pending: 'Fordert Prüfung an' },
+        kanban_schedule: { done: 'Aufgabe geplant', pending: 'Plant eine Aufgabe' },
+        kanban_show: { done: 'Aufgabe geöffnet', pending: 'Öffnet eine Aufgabe' },
+        kanban_unblock: { done: 'Blockierung aufgehoben', pending: 'Hebt Blockierung auf' },
+        manage_connections: { done: 'Verbindungen geprüft', pending: 'Prüft Verbindungen' },
+        session_search: { done: 'Frühere Chats durchsucht', pending: 'Durchsucht frühere Chats' },
+        skill_manage: { done: 'Skill aktualisiert', pending: 'Aktualisiert einen Skill' },
+        skill_view: { done: 'Skill geladen', pending: 'Lädt einen Skill' },
+        skills_list: { done: 'Skills geprüft', pending: 'Prüft Skills' }
+      },
       actions: {
         read: 'Lesen',
         reading: 'Liest',
@@ -5849,7 +5900,8 @@ export const deOverrides = {
         ran: 'Ausgeführt',
         running: 'Läuft',
         ranCode: 'Code ausgeführt',
-        runningCode: 'Skriptet'
+        runningCode: 'Skriptet',
+        blocked: 'Blockiert'
       },
       prefixes: {
         browser: 'Browser',

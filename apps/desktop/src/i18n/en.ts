@@ -551,6 +551,8 @@ export const en: Translations = {
       scheduleTitleNamed: session => `Hermes wants to schedule a job — ${session}`,
       scheduleEditTitle: 'Hermes wants to change a job',
       scheduleEditTitleNamed: session => `Hermes wants to change a job — ${session}`,
+      spendTitle: 'Hermes wants to start a paid video',
+      spendTitleNamed: session => `Hermes wants to start a paid video — ${session}`,
       allowAction: 'Allow',
       denyAction: 'Deny',
       inputTitle: 'Input needed',
@@ -1447,6 +1449,7 @@ export const en: Translations = {
       updateAllConfirmDesc:
         'Hermes updates and restarts on each of these. Turns running on them stop until it is back.',
       updateSkippedCloud: 'Managed by Hermes Cloud',
+      updateSkippedRunningWork: 'Not updated yet: work is still running here',
       updateSkippedTargetChanged: 'Not updated: it now points at a different address than the one you confirmed',
       updateUpToDate: 'Up to date',
       updateAvailableShort: 'Update available',
@@ -2000,6 +2003,7 @@ export const en: Translations = {
     },
     providers: {
       connectAccount: 'Connect an account',
+      signInCheckFailed: "Couldn't check this sign-in",
       haveApiKey: 'Have an API key instead?',
       intro:
         'Sign in with a subscription — no API key to copy. Hermes runs the browser sign-in for you, right here in the app.',
@@ -2505,6 +2509,9 @@ export const en: Translations = {
     steerQueued: 'Queued for the next checkpoint',
     stopRequested: 'Stop requested',
     requestRejected: 'The subagent did not accept the request',
+    requestUnconfirmed: 'Delivery unconfirmed. Check the subagent’s progress before sending again.',
+    steerUnavailable: 'The Hermes running this chat cannot steer subagents. Update it where this chat runs.',
+    stopUnavailable: 'The Hermes running this chat cannot stop one subagent. Update it where this chat runs, or stop the whole turn.',
     delegation: index => `Delegation ${index}`,
     workers: count => `${count} workers`,
     workersActive: count => `${count} active`,
@@ -2623,7 +2630,7 @@ export const en: Translations = {
     sectionEntries: {
       sessions: { title: 'Sessions panel', detail: 'Search, pin, and manage sessions' },
       system: { title: 'System panel', detail: 'Gateway status, logs, and diagnostics' },
-      usage: { title: 'Usage panel', detail: 'Token, cost, and skill activity' }
+      usage: { title: 'Usage panel', detail: 'Token and skill activity' }
     },
     providerNavigate: 'Navigate',
     providerSessions: 'Sessions',
@@ -2659,8 +2666,6 @@ export const en: Translations = {
     statSessions: 'Sessions',
     statApiCalls: 'API calls',
     statTokens: 'Tokens in/out',
-    statCost: 'Est. cost',
-    actualCost: cost => `actual ${cost}`,
     loadingUsage: 'Loading usage...',
     noUsage: period => `No usage in the last ${period} days.`,
     retry: 'Retry',
@@ -3451,7 +3456,6 @@ export const en: Translations = {
       updated: 'Updated',
       created: 'Created',
       tokens: 'Tokens',
-      cost: 'Cost',
       manual: 'Manual',
       preview: 'Preview',
       pr: 'PR',
@@ -3532,6 +3536,8 @@ export const en: Translations = {
     row: {
       pin: 'Pin',
       unpin: 'Unpin',
+      pinFailed: "Couldn't pin session",
+      unpinFailed: "Couldn't unpin session",
       markUnread: 'Mark as unread',
       markRead: 'Mark as read',
       unreadFailed: 'Could not update unread state',
@@ -3945,6 +3951,7 @@ export const en: Translations = {
   },
 
   statusStack: {
+    rosterDelayed: seconds => `Subagent updates delayed · ${seconds}s`,
     hideStack: 'Hide status stack',
     showStack: 'Show status stack',
     agents: 'Agents',
@@ -4082,7 +4089,12 @@ export const en: Translations = {
       revert: 'Revert',
       revertAll: 'Revert all',
       revertConfirm: 'Discard changes to this file and restore it to the committed state? This cannot be undone.',
+      revertFolderConfirm: 'This whole folder is new. Delete it and everything inside? This cannot be undone.',
       revertAllConfirm: 'Discard every change and restore files to the committed state? This cannot be undone.',
+      revertAllCount: (count: number, newFolders: number) =>
+        `Discards ${count} change${count === 1 ? '' : 's'}${newFolders > 0 ? `, including ${newFolders} new folder${newFolders === 1 ? '' : 's'} and everything inside` : ''}.`,
+      listTruncated: (shown: number, total: number) =>
+        `Showing ${shown} of ${total} changes. Stage all, Revert all and Commit also reach the ones not shown.`,
       staged: 'Staged',
       noChanges: 'No changes',
       notRepo: 'Not a git repository',
@@ -4947,7 +4959,6 @@ export const en: Translations = {
       processingPrompt: 'Processing prompt',
       waitingForModel: model => `Waiting for ${model}`,
       waitingForResponse: 'Waiting for response',
-      waitingFirstToken: model => `Waiting for ${model} · first token`,
       waitingSlowModel: model => `Waiting for ${model} · taking longer than usual`,
       waitingSlowResponse: 'Taking longer than usual',
       stillThinking: 'Still thinking',
@@ -5066,6 +5077,11 @@ export const en: Translations = {
       errorUpdateApiKey: 'Update API key',
       errorSignInAgain: provider => `Sign in to ${provider} again`,
       errorSignInFreeTier: 'Sign in or sign up for Nous Portal',
+      errorProviderMissing: {
+        title: 'No AI provider is connected yet',
+        body: 'Connect one, then send your message again.',
+        action: 'Connect a provider'
+      },
       errorConnectProvider: 'Use a different provider',
       errorOauthExpired: provider => `Your ${provider} sign-in expired or was revoked. Sign in again to keep chatting.`,
       errorOpenLogs: 'Open logs',
@@ -5188,6 +5204,39 @@ export const en: Translations = {
       loadingFullOutput: 'Loading…',
       loadFullOutputFailed: 'Could not load full output',
       retryLoadFullOutput: 'Try again',
+      inputLabel: 'Input',
+      outputLabel: 'Output',
+      noOutput: 'No output.',
+      copyInput: 'Copy input',
+      inputTruncated: (shown, total) => `… (${shown} of ${total} chars shown — use Copy input for full value)`,
+      usingIntegration: service => `Using ${service}`,
+      usedIntegration: service => `Used ${service}`,
+      usedIntegrationsTwo: (first, second) => `Used ${first} and ${second}`,
+      usedIntegrationsMore: (first, second, extra) => `Used ${first}, ${second}, and ${extra} more`,
+      nativeTitles: {
+        delegate_task: { done: 'Delegated a task', pending: 'Delegating a task' },
+        desktop_project: { done: 'Updated workspace', pending: 'Updating workspace' },
+        kanban_attach: { done: 'Attached a file to a task', pending: 'Attaching a file to a task' },
+        kanban_attach_url: { done: 'Attached a link to a task', pending: 'Attaching a link to a task' },
+        kanban_attachments: { done: 'Checked task attachments', pending: 'Checking task attachments' },
+        kanban_block: { done: 'Blocked a task', pending: 'Blocking a task' },
+        kanban_comment: { done: 'Commented on a task', pending: 'Commenting on a task' },
+        kanban_complete: { done: 'Completed a task', pending: 'Completing a task' },
+        kanban_create: { done: 'Created a task', pending: 'Creating a task' },
+        kanban_heartbeat: { done: 'Updated task progress', pending: 'Updating task progress' },
+        kanban_link: { done: 'Linked tasks', pending: 'Linking tasks' },
+        kanban_list: { done: 'Checked tasks', pending: 'Checking tasks' },
+        kanban_request_changes: { done: 'Requested task changes', pending: 'Requesting task changes' },
+        kanban_request_review: { done: 'Requested task review', pending: 'Requesting task review' },
+        kanban_schedule: { done: 'Scheduled a task', pending: 'Scheduling a task' },
+        kanban_show: { done: 'Opened a task', pending: 'Opening a task' },
+        kanban_unblock: { done: 'Unblocked a task', pending: 'Unblocking a task' },
+        manage_connections: { done: 'Checked connections', pending: 'Checking connections' },
+        session_search: { done: 'Searched past chats', pending: 'Searching past chats' },
+        skill_manage: { done: 'Updated a skill', pending: 'Updating a skill' },
+        skill_view: { done: 'Loaded a skill', pending: 'Loading a skill' },
+        skills_list: { done: 'Checked skills', pending: 'Checking skills' }
+      },
       actions: {
         read: 'Read',
         reading: 'Reading',
@@ -5199,7 +5248,8 @@ export const en: Translations = {
         ran: 'Ran',
         running: 'Running',
         ranCode: 'Ran code',
-        runningCode: 'Scripting'
+        runningCode: 'Scripting',
+        blocked: 'Blocked'
       },
       prefixes: {
         browser: 'Browser',
