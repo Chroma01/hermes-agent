@@ -44,7 +44,8 @@ import { $typedText, watchTypedText } from './typed-text'
 
 const PAGE_NAMES: Record<string, (t: Translations) => string> = {
   [ARTIFACTS_ROUTE]: t => t.sidebar.nav.artifacts,
-  [CAPABILITIES_ROUTE]: () => 'Hermes Market',
+  // LAURI-PATCH(BRAND): this fork's capabilities page is Armory, not Hermes Market.
+  [CAPABILITIES_ROUTE]: () => 'Armory',
   [CRON_ROUTE]: t => t.cron.title,
   [INBOX_ROUTE]: t => t.sidebar.nav.inbox,
   [MESSAGING_ROUTE]: t => t.sidebar.nav.messaging,
