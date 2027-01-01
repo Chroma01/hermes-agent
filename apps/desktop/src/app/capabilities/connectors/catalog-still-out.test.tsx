@@ -14,7 +14,9 @@ import { ConnectorsTab } from './connectors-tab'
 // The account list of a caller who has not signed in: answered on this machine, without the network.
 const NO_APPS = { available: true, connectors: [] }
 const CHATGPT = { flow: 'external', id: 'openai-codex', name: 'ChatGPT', status: { logged_in: false } }
-const SLACK = { categories: [], description: 'Chat', name: 'Slack', slug: 'slack' }
+// LAURI-PATCH: this fork curates the hosted catalog (see data/curated-hosted.ts);
+// the row stays named Slack but carries a curated slug so it renders here.
+const SLACK = { categories: [], description: 'Chat', name: 'Slack', slug: 'reddit_mcp' }
 
 beforeEach(() => $gatewayState.set('open'))
 afterEach(() => {

@@ -37,7 +37,12 @@ vi.mock('@xterm/xterm', () => ({
     unicode = { activeVersion: '11' }
     modes = { mouseTrackingMode: 'none' }
     buffer = { active: { type: 'normal' } }
-    parser = { registerOscHandler: () => ({ dispose() {} }) }
+    // LAURI-PATCH: Windows hosts run revive-history's protectFromStart, which
+    // needs a CSI handler on the fake (upstream CI is Linux-only and never hits it).
+    parser = {
+      registerOscHandler: () => ({ dispose() {} }),
+      registerCsiHandler: () => ({ dispose() {} })
+    }
     constructor(options: Record<string, unknown>) {
       this.options = options
     }
