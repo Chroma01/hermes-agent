@@ -2,6 +2,7 @@ export { sameAttachmentTurn } from './attachment-turn'
 export { retireSupersededErrorCards } from './error-cards'
 export { hiddenTurnMark, opensHiddenTurn } from './hidden-turn'
 export { isNoticeRow, toChatMessages, userTurnAttachmentRefs } from './hydration'
+export { isLocalSystemNotice, keepNoticesOfUnchangedTurns, preserveLocalSystemNotices, withoutTurnRows } from './local-notices'
 export {
   appendAssistantTextPart,
   appendReasoningPart,
@@ -32,9 +33,7 @@ export {
   collapseOptimisticUserEchoes,
   collapseSameRowId,
   collapseSupersededStreamRows,
-  isLocalSystemNotice,
   preserveLocalAssistantErrors,
-  preserveLocalSystemNotices,
   reconcileLocalAssistantTimeline,
   spliceOlderPreservedRows
 } from './reconciliation'

@@ -34,6 +34,7 @@ import { textFromUnknown } from './text-coerce'
 import {
   applyStoredToolResult,
   applyStoredToolResultToParts,
+  isTurnPrompt,
   storedToolMessagePart,
   toolPartFromStoredCall,
   withUniqueToolCallIds
@@ -45,6 +46,8 @@ import type { ChatMessage, ChatMessagePart } from './types'
 const CONTEXT_FOOTER_RE =
   /(?:^|\n)--- (?:Attached Context ---\s*\n(?:📄|🧾|📎|📁|🌐|📌) (\S.*?)(?: \(| — )|Context Warnings ---\s*\n- (\S.*?): )/gu
 const ATTACHED_CONTEXT_HEADER_RE = /(?:^|\n)--- Attached Context ---[ \t]*\r?\n/
+// How a stored compaction summary opens (session_rules/turns.py::SUMMARY_PREFIX and its older forms).
+const COMPACTION_SUMMARY_RE = /^\s*\[(?:PRIOR )?CONTEXT\b/
 // A background-process heartbeat wake persisted by a backend older than the
 // one that types those rows `display_kind=hidden`. It is model scaffolding,
 // not something the user wrote, so it never paints as a bubble.
@@ -577,6 +580,9 @@ function messageInterrupted(metadata: SessionMessage['display_metadata']): boole
   return parseDisplayMetadata(metadata)?.interrupted === true
 }
 
+const resumesTurnField = (message: SessionMessage): Pick<ChatMessage, 'resumesTurn'> =>
+  message.display_kind === 'auto_continue' ? { resumesTurn: true } : {}
+
 // LAURI-PATCH: the `no_agent` cron path posts a job's report into the chat that
 // owns the job as a user-role note (gateway/session_completion_notes; the text
 // carries cron/scheduler_delivery's `Cronjob Response:` wrapper). Upstream
@@ -616,6 +622,22 @@ function pluginCardField(message: SessionMessage): Pick<ChatMessage, 'pluginCard
   return pluginCard ? { pluginCard } : {}
 }
 
+const reactedByUser = (reactions: MessageReaction[] = []) => reactions.some(reaction => reaction.author === 'user')
+
+/** A folded row's reactions are the bubble's, one per author, and the next one goes to the right row. */
+function foldReactions(bubble: ChatMessage, message: SessionMessage, parts: ChatMessagePart[]): void {
+  const added = messageReactions(message.display_metadata)
+  const authors = new Set(added.map(reaction => reaction.author))
+
+  if (parts.some(part => part.type === 'text') && (reactedByUser(added) || !reactedByUser(bubble.reactions))) {
+    bubble.reactionRowId = storedRowId(message) ?? bubble.reactionRowId
+  }
+
+  if (added.length) {
+    bubble.reactions = [...(bubble.reactions ?? []).filter(reaction => !authors.has(reaction.author)), ...added]
+  }
+}
+
 /** An assistant row read into the tool bubble before it. A reply stopped after a
  *  tool round folds in here, and its row still says the reply was stopped. */
 function foldIntoToolBubble(
@@ -627,6 +649,7 @@ function foldIntoToolBubble(
   bubble.parts = [...bubble.parts, ...parts]
   bubble.durableComplete = durableComplete
   Object.assign(bubble, runtimeFooterField(message))
+  foldReactions(bubble, message, parts)
 
   if (messageInterrupted(message.display_metadata)) {
     bubble.interrupted = true
@@ -825,6 +848,8 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
   // row (the user writing next, the "resumed interrupted turn" notice) keeps it.
   let stoppedBubble: ChatMessage | null = null
   let hiddenTurn = false
+  // Whether that hidden prompt is a compaction summary, which can also sit in the middle of a turn.
+  let onlySummary = false
 
   /** `bubble` takes output that continues the reply, so a stopped bubble before it did not end there. */
   const wentOn = (bubble: ChatMessage) => {
@@ -834,6 +859,10 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
 
     if (hiddenTurn) {
       bubble.afterHiddenPrompt = true
+
+      if (onlySummary) {
+        bubble.afterSummary = true
+      }
     }
 
     stoppedBubble = bubble.interrupted ? bubble : null
@@ -846,8 +875,14 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
       wentOn(bubble)
     } else {
       stoppedBubble = null
-      hiddenTurn = false
+      // A notice between a hidden prompt and its reply (a model switch) does not make it the turn before.
+      hiddenTurn &&= !isTurnPrompt(bubble) && !bubble.contentRefused && !bubble.resumesTurn
     }
+  }
+
+  const undrawnPrompt = (shown: null | string, content: unknown) => {
+    onlySummary = (onlySummary || !hiddenTurn) && COMPACTION_SUMMARY_RE.test(String(content ?? ''))
+    hiddenTurn = startsHiddenTurn(shown, content, stoppedBubble, hiddenTurn)
   }
 
   /** A row that draws nothing stands between only when the reader would have seen it. */
@@ -1088,7 +1123,7 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
       } else {
         flushPendingTools(index)
         activeAssistantIndex = null
-        hiddenTurn = startsHiddenTurn(rawDisplayContent, content, stoppedBubble, hiddenTurn)
+        undrawnPrompt(rawDisplayContent, content)
         emptyRow(message)
       }
 
@@ -1164,6 +1199,7 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
       ...legacyNoticeField(message, content),
       ...scheduledReportField(message),
       ...pluginCardField(message),
+      ...resumesTurnField(message),
       timestamp: earliestTimestamp(message.timestamp, ...parts.map(part => part.timestamp)),
       ...(rowId !== undefined ? { rowId } : {}),
       ...messageUidField(message),

@@ -25,6 +25,7 @@ import {
 import { $inboxAvailable, $inboxUnreadCount } from '@/store/inbox'
 import { $sidebarOpen, setSidebarOpen } from '@/store/layout'
 import { $machineVersions, machineVersionFrom } from '@/store/machine-versions'
+import { $mailAvailable } from '@/store/mail'
 import { $selectedStoredSessionId } from '@/store/session'
 import {
   $updateApply,
@@ -54,6 +55,7 @@ afterEach(() => {
   $cronJobs.set([])
   $inboxAvailable.set(false)
   $inboxUnreadCount.set(0)
+  $mailAvailable.set(false)
   selectRoutine(null)
   $updateStatus.set(null)
   resetUpdateApplyState()
@@ -140,6 +142,29 @@ it('keeps the default destinations in order when Inbox is unavailable', () => {
   ])
   expect(screen.getByRole('button', { name: CONNECTIONS }).querySelector('.codicon-symbol-misc')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Armory' }).querySelector('.codicon-plug')).toBeTruthy()
+})
+
+it('shows Mail in the rail only when enabled for the active account', () => {
+  const navigate = mount('/mail')
+  const mail = { name: 'Mail' }
+  expect(screen.queryByRole('button', mail)).toBeNull()
+
+  act(() => $mailAvailable.set(true))
+  const row = screen.getByRole('button', { ...mail, current: 'page' })
+  fireEvent.click(row)
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ route: '/mail' }))
+
+  act(() => $mailAvailable.set(false))
+  expect(screen.queryByRole('button', mail)).toBeNull()
+})
+
+// LAURI-PATCH(BRAND): the rail button reads Armory in this fork.
+it('keeps Armory active on one of its tabs', () => {
+  const navigate = mount('/capabilities?tab=skills')
+  const button = screen.getByRole('button', { name: 'Armory' })
+  expect(button.getAttribute('aria-current')).toBe('page')
+  fireEvent.click(button)
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ route: '/capabilities' }))
 })
 
 it.each(['skills', 'plugins'])(
@@ -369,22 +394,25 @@ describe('the open destination folds its own panel (Figma 1054:20985 / 1054:2166
     CONNECTIONS,
     'Armory',
     en.cron.title
-  ])('keeps a hidden chat list hidden after a trip to %s and back', label => {
-    $widthClass.set('wide')
-    mountRouted('/')
-    const chats = screen.getByRole('button', { name: 'Chats' })
+  ])(
+    'keeps a hidden chat list hidden after a trip to %s and back',
+    label => {
+      $widthClass.set('wide')
+      mountRouted('/')
+      const chats = screen.getByRole('button', { name: 'Chats' })
 
-    fireEvent.click(chats)
-    expect($sidebarOpen.get()).toBe(false)
+      fireEvent.click(chats)
+      expect($sidebarOpen.get()).toBe(false)
 
-    fireEvent.click(screen.getByRole('button', { name: label }))
-    expect(screen.getByRole('button', { name: label }).getAttribute('aria-current')).toBe('page')
-    fireEvent.click(chats)
+      fireEvent.click(screen.getByRole('button', { name: label }))
+      expect(screen.getByRole('button', { name: label }).getAttribute('aria-current')).toBe('page')
+      fireEvent.click(chats)
 
-    expect(chats.getAttribute('aria-current')).toBe('page')
-    expect($sidebarOpen.get()).toBe(false)
-    expect(chats.getAttribute('aria-expanded')).toBe('false')
-  })
+      expect(chats.getAttribute('aria-current')).toBe('page')
+      expect($sidebarOpen.get()).toBe(false)
+      expect(chats.getAttribute('aria-expanded')).toBe('false')
+    }
+  )
 
   it.each([
     ['hidden', false],
